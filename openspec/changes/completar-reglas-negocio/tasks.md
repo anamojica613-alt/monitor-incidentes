@@ -4,7 +4,7 @@
 
 ## 2. Reglas
 - [x] 2.1 Rechazar duplicados sin cerrar (409)
-- [ ] 2.2 Fechas de creación y cierre
+- [x] 2.2 Fechas de creación y cierre
 - [ ] 2.3 Filtro por estado
 - [ ] 2.4 Responsable obligatorio
 - [ ] 2.5 Errores con ProblemDetail

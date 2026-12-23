@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -32,6 +34,7 @@ public class IncidenteService {
         incidente.setTitulo(titulo);
         incidente.setServidor(servidor);
         incidente.setPrioridad(Prioridad.segunTitulo(titulo));
+        incidente.setFechaCreacion(ahora());
         return repositorio.save(incidente);
     }
 
@@ -45,7 +48,13 @@ public class IncidenteService {
     public Incidente cerrar(Long id) {
         Incidente incidente = buscarSinCerrar(id);
         incidente.setEstado(Estado.CERRADO);
+        incidente.setFechaCierre(ahora());
         return repositorio.save(incidente);
+    }
+
+    // La base guarda microsegundos; así la respuesta y la base coinciden.
+    private static Instant ahora() {
+        return Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 
     private Incidente buscarSinCerrar(Long id) {

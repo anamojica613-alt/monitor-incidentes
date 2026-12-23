@@ -3,6 +3,8 @@ package com.anagabriel.monitorincidentes;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
+import java.time.Instant;
+
 @Entity
 public class Incidente {
 
@@ -24,6 +26,10 @@ public class Incidente {
     @Enumerated(EnumType.STRING)
     private Prioridad prioridad;
 
+    private Instant fechaCreacion;
+
+    private Instant fechaCierre;
+
     public Long getId() { return id; }
 
     public String getTitulo() { return titulo; }
@@ -37,6 +43,12 @@ public class Incidente {
 
     public Prioridad getPrioridad() { return prioridad; }
     public void setPrioridad(Prioridad prioridad) { this.prioridad = prioridad; }
+
+    public Instant getFechaCreacion() { return fechaCreacion; }
+    public void setFechaCreacion(Instant fechaCreacion) { this.fechaCreacion = fechaCreacion; }
+
+    public Instant getFechaCierre() { return fechaCierre; }
+    public void setFechaCierre(Instant fechaCierre) { this.fechaCierre = fechaCierre; }
 
     public Estado getEstado() { return estado; }
     public void setEstado(Estado estado) { this.estado = estado; }
