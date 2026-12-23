@@ -1,0 +1,14 @@
+schema: spec-driven
+
+context: |
+  API REST de portafolio para registrar, asignar y cerrar incidentes de servidores.
+  Java 21, Spring Boot 4.2.1, Maven, Spring Web, Spring Data JPA, H2 en memoria, Validation.
+  Paquete base: com.anagabriel.monitorincidentes. Puerto 8080.
+  Documentación en español. Solo datos inventados.
+
+rules:
+  proposal:
+    - Explicar el porqué en lenguaje sencillo.
+  tasks:
+    - Un cambio a la vez, probado antes de proponer el commit.
+    - Actualizar el README, incluida la sección "Qué aprendí".
