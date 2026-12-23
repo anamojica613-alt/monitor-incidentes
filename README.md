@@ -22,6 +22,10 @@ Se calcula al crear el incidente, según el título:
 - "disco" o "memoria": MEDIA
 - cualquier otro: BAJA
 
+## Pruebas
+En IntelliJ: clic derecho en `src/test/java` y "Run All Tests".
+Hay pruebas unitarias (la regla de prioridad) y de integración (las rutas, con H2).
+
 ## Qué aprendí
 - El puerto 8080 queda ocupado si ejecuto la aplicación dos veces.
 - El Maven del proyecto no era compatible con mi IntelliJ; usé el incluido (Bundled).
@@ -30,6 +34,7 @@ Se calcula al crear el incidente, según el título:
 - Recibir la entidad en un POST permitía enviar un `id` y sobrescribir otro incidente; un DTO (`record`) limita lo que el cliente puede enviar.
 - Spring Data crea la consulta a partir del nombre del método del repositorio.
 - `Instant` representa un momento exacto en UTC, sin depender de la zona horaria del equipo.
+- MockMvc prueba las rutas sin abrir un puerto.
 
 ## Próximos pasos
 PostgreSQL, pruebas con JUnit y Docker.
