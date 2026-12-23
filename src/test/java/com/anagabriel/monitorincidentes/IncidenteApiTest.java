@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -112,6 +113,28 @@ class IncidenteApiTest {
         mvc.perform(put("/incidentes/{id}/cerrar", id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fechaCierre").isNotEmpty());
+    }
+
+    // Filtro por estado
+
+    @Test
+    void filtraPorEstado() throws Exception {
+        long cerrado = crearYObtenerId(DISCO);
+        mvc.perform(put("/incidentes/{id}/cerrar", cerrado)).andExpect(status().isOk());
+        long abierto = crearYObtenerId(DISCO);
+
+        mvc.perform(get("/incidentes").param("estado", "ABIERTO"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(abierto));
+        mvc.perform(get("/incidentes"))
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    void rechazaUnEstadoQueNoExiste() throws Exception {
+        mvc.perform(get("/incidentes").param("estado", "PERDIDO"))
+                .andExpect(status().isBadRequest());
     }
 
     private ResultActions crear(String json) throws Exception {

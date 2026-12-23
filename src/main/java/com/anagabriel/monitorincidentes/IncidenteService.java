@@ -20,8 +20,8 @@ public class IncidenteService {
     }
 
     @Transactional(readOnly = true)
-    public List<Incidente> listar() {
-        return repositorio.findAll();
+    public List<Incidente> listar(Estado estado) {
+        return estado == null ? repositorio.findAll() : repositorio.findByEstado(estado);
     }
 
     public Incidente crear(NuevoIncidente datos) {
