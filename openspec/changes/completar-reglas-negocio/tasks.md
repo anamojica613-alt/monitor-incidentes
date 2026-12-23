@@ -7,7 +7,7 @@
 - [x] 2.2 Fechas de creación y cierre
 - [x] 2.3 Pruebas JUnit de lo ya hecho (prioridad, DTO, duplicados y fechas)
 - [x] 2.4 Filtro por estado, con sus pruebas
-- [ ] 2.5 Búsqueda por texto, con sus pruebas
+- [x] 2.5 Búsqueda por texto, con sus pruebas
 - [ ] 2.6 Páginas, con sus pruebas
 - [ ] 2.7 Responsable obligatorio, con sus pruebas
 - [ ] 2.8 Errores con ProblemDetail, con sus pruebas

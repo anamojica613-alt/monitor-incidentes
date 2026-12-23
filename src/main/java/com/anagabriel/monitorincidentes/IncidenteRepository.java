@@ -1,12 +1,23 @@
 package com.anagabriel.monitorincidentes;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
 public interface IncidenteRepository extends JpaRepository<Incidente, Long> {
 
-    List<Incidente> findByEstado(Estado estado);
+    // locate busca el texto tal cual: "%" y "_" no actúan como comodines.
+    @Query("""
+            select i from Incidente i
+            where (:estado is null or i.estado = :estado)
+              and (locate(lower(:texto), lower(i.titulo)) > 0
+                   or locate(lower(:texto), lower(i.servidor)) > 0
+                   or :texto = '')
+            order by i.id
+            """)
+    List<Incidente> buscar(@Param("estado") Estado estado, @Param("texto") String texto);
 
     boolean existsByTituloIgnoreCaseAndServidorIgnoreCaseAndEstadoNot(String titulo, String servidor, Estado estado);
 }

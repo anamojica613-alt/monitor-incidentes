@@ -17,8 +17,9 @@ public class IncidenteController {
     }
 
     @GetMapping
-    public List<Incidente> listar(@RequestParam(required = false) Estado estado) {
-        return servicio.listar(estado);
+    public List<Incidente> listar(@RequestParam(required = false) Estado estado,
+                                  @RequestParam(defaultValue = "") String q) {
+        return servicio.listar(estado, q);
     }
 
     @PostMapping

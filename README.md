@@ -7,6 +7,7 @@ API REST para registrar, asignar y cerrar incidentes de servidores.
 ## Rutas
 - GET /incidentes : lista los incidentes
 - GET /incidentes?estado=ABIERTO : filtra por estado (ABIERTO, ASIGNADO o CERRADO)
+- GET /incidentes?q=disco : busca en el título y el servidor; se puede combinar con estado
 - POST /incidentes : crea un incidente
 - PUT /incidentes/{id}/asignar?responsable=nombre : lo asigna
 - PUT /incidentes/{id}/cerrar : lo cierra (responde 409 si ya está cerrado)

@@ -137,6 +137,43 @@ class IncidenteApiTest {
                 .andExpect(status().isBadRequest());
     }
 
+    // Búsqueda por texto
+
+    @Test
+    void buscaEnElTituloYEnElServidorSinImportarMayusculas() throws Exception {
+        long disco = crearYObtenerId(DISCO);
+        long correo = crearYObtenerId("""
+                {"titulo": "Correo caido", "servidor": "srv-correo"}
+                """);
+
+        mvc.perform(get("/incidentes").param("q", "DISCO"))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(disco));
+        mvc.perform(get("/incidentes").param("q", "srv-CORREO"))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(correo));
+    }
+
+    @Test
+    void combinaLaBusquedaConElEstado() throws Exception {
+        long cerrado = crearYObtenerId(DISCO);
+        mvc.perform(put("/incidentes/{id}/cerrar", cerrado)).andExpect(status().isOk());
+        long abierto = crearYObtenerId(DISCO);
+
+        mvc.perform(get("/incidentes").param("q", "disco").param("estado", "ABIERTO"))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(abierto));
+    }
+
+    @Test
+    void elSignoDePorcentajeNoEsUnComodin() throws Exception {
+        crearYObtenerId(DISCO);
+
+        mvc.perform(get("/incidentes").param("q", "%"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
     private ResultActions crear(String json) throws Exception {
         return mvc.perform(post("/incidentes").contentType(MediaType.APPLICATION_JSON).content(json));
     }

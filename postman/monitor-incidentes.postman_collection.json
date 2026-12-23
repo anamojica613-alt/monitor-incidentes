@@ -575,6 +575,66 @@
           }
         }
       ]
+    },
+    {
+      "name": "P20 Buscar por título en mayúsculas",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes?q=CERTIFICADO",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Todos con titulo Certificado por vencer\", () => pm.response.json().forEach(x => pm.expect(x.titulo).to.eql(\"Certificado por vencer\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P21 Buscar por servidor y estado",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes?q=srv-b-{{corrida}}&estado=ABIERTO",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Todos con titulo Disco lleno\", () => pm.response.json().forEach(x => pm.expect(x.titulo).to.eql(\"Disco lleno\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P22 Texto sin coincidencias ('%' no es comodín)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes?q=%25",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Lista vacía\", () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
