@@ -23,10 +23,15 @@ public class IncidenteService {
     }
 
     public Incidente crear(NuevoIncidente datos) {
+        String titulo = datos.titulo().strip();
+        String servidor = datos.servidor().strip();
+        if (repositorio.existsByTituloIgnoreCaseAndServidorIgnoreCaseAndEstadoNot(titulo, servidor, Estado.CERRADO)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un incidente sin cerrar igual");
+        }
         Incidente incidente = new Incidente();
-        incidente.setTitulo(datos.titulo());
-        incidente.setServidor(datos.servidor());
-        incidente.setPrioridad(Prioridad.segunTitulo(incidente.getTitulo()));
+        incidente.setTitulo(titulo);
+        incidente.setServidor(servidor);
+        incidente.setPrioridad(Prioridad.segunTitulo(titulo));
         return repositorio.save(incidente);
     }
 

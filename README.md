@@ -10,6 +10,9 @@ API REST para registrar, asignar y cerrar incidentes de servidores.
 - PUT /incidentes/{id}/asignar?responsable=nombre : lo asigna
 - PUT /incidentes/{id}/cerrar : lo cierra (responde 409 si ya está cerrado)
 
+## Duplicados
+No se puede crear otro incidente sin cerrar con el mismo título y servidor (409). No importan las mayúsculas ni los espacios al inicio o final.
+
 ## Prioridad automática
 Se calcula al crear el incidente, según el título:
 - "caido" o "caído": ALTA
@@ -22,6 +25,7 @@ Se calcula al crear el incidente, según el título:
 - En Java no se puede poner guion en el nombre de un paquete.
 - Un enum de Java puede tener métodos; así la regla de prioridad vive junto a sus valores.
 - Recibir la entidad en un POST permitía enviar un `id` y sobrescribir otro incidente; un DTO (`record`) limita lo que el cliente puede enviar.
+- Spring Data crea la consulta a partir del nombre del método del repositorio.
 
 ## Próximos pasos
 PostgreSQL, pruebas con JUnit y Docker.
