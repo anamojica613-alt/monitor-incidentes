@@ -3,7 +3,6 @@ package com.anagabriel.monitorincidentes;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -11,47 +10,30 @@ import java.util.List;
 @RequestMapping("/incidentes")
 public class IncidenteController {
 
-    private final IncidenteRepository repositorio;
+    private final IncidenteService servicio;
 
-    public IncidenteController(IncidenteRepository repositorio) {
-        this.repositorio = repositorio;
+    public IncidenteController(IncidenteService servicio) {
+        this.servicio = servicio;
     }
 
     @GetMapping
     public List<Incidente> listar() {
-        return repositorio.findAll();
+        return servicio.listar();
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Incidente crear(@Valid @RequestBody Incidente incidente) {
-        incidente.setEstado(Estado.ABIERTO);
-        incidente.setResponsable(null);
-        incidente.setPrioridad(Prioridad.segunTitulo(incidente.getTitulo()));
-        return repositorio.save(incidente);
+        return servicio.crear(incidente);
     }
 
     @PutMapping("/{id}/asignar")
     public Incidente asignar(@PathVariable Long id, @RequestParam String responsable) {
-        Incidente incidente = buscarAbierto(id);
-        incidente.setResponsable(responsable);
-        incidente.setEstado(Estado.ASIGNADO);
-        return repositorio.save(incidente);
+        return servicio.asignar(id, responsable);
     }
 
     @PutMapping("/{id}/cerrar")
     public Incidente cerrar(@PathVariable Long id) {
-        Incidente incidente = buscarAbierto(id);
-        incidente.setEstado(Estado.CERRADO);
-        return repositorio.save(incidente);
-    }
-
-    private Incidente buscarAbierto(Long id) {
-        Incidente incidente = repositorio.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe"));
-        if (incidente.getEstado() == Estado.CERRADO) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya está cerrado");
-        }
-        return incidente;
+        return servicio.cerrar(id);
     }
 }

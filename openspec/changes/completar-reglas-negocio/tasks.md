@@ -1,5 +1,5 @@
 ## 1. Base
-- [ ] 1.1 Crear IncidenteService y mover las reglas, sin cambiar el comportamiento
+- [x] 1.1 Crear IncidenteService y mover las reglas, sin cambiar el comportamiento
 - [ ] 1.2 Recibir un DTO al crear (corrige la sobrescritura por id)
 
 ## 2. Reglas
