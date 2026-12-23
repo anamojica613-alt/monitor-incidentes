@@ -54,3 +54,38 @@ El sistema MUST responder los errores 400, 404 y 409 en formato Problem Details.
 #### Scenario: Error
 - **WHEN** una petición falla con 400, 404 o 409
 - **THEN** el cuerpo incluye status y detail
+
+### Requirement: Búsqueda por texto
+El sistema MUST permitir buscar por un texto contenido en el título o el servidor, sin distinguir mayúsculas.
+
+#### Scenario: Coincidencia
+- **WHEN** se envía GET /incidentes?q=disco
+- **THEN** devuelve solo los incidentes que contienen "disco" en el título o el servidor
+
+#### Scenario: Búsqueda con estado
+- **WHEN** se envían q y estado
+- **THEN** devuelve los que cumplen ambos
+
+### Requirement: Documentación de la API
+El sistema MUST publicar la documentación de sus rutas con Swagger.
+
+#### Scenario: Consultar la documentación
+- **WHEN** se abre /swagger-ui.html en el navegador
+- **THEN** se ven las rutas de incidentes
+
+## MODIFIED Requirements
+
+### Requirement: Listar incidentes
+El sistema MUST devolver los incidentes ordenados por id y divididos en páginas, con el total en la cabecera X-Total-Count.
+
+#### Scenario: Listado
+- **WHEN** se envía GET /incidentes
+- **THEN** responde 200 con los primeros 20 como máximo
+
+#### Scenario: Otra página
+- **WHEN** se envía GET /incidentes?pagina=1&tamano=5
+- **THEN** devuelve del sexto al décimo
+
+#### Scenario: Valores inválidos
+- **WHEN** pagina es negativa o tamano está fuera de 1 a 100
+- **THEN** responde 400

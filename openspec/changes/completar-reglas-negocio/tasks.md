@@ -5,10 +5,16 @@
 ## 2. Reglas
 - [x] 2.1 Rechazar duplicados sin cerrar (409)
 - [x] 2.2 Fechas de creación y cierre
-- [ ] 2.3 Filtro por estado
-- [ ] 2.4 Responsable obligatorio
-- [ ] 2.5 Errores con ProblemDetail
+- [ ] 2.3 Pruebas JUnit de lo ya hecho (prioridad, DTO, duplicados y fechas)
+- [ ] 2.4 Filtro por estado, con sus pruebas
+- [ ] 2.5 Búsqueda por texto, con sus pruebas
+- [ ] 2.6 Páginas, con sus pruebas
+- [ ] 2.7 Responsable obligatorio, con sus pruebas
+- [ ] 2.8 Errores con ProblemDetail, con sus pruebas
 
-## 3. Calidad
-- [ ] 3.1 Pruebas JUnit de cada escenario
+## 3. Cierre de la fase
+- [ ] 3.1 Swagger
 - [ ] 3.2 README completo, incluida "Qué aprendí"
+- [ ] 3.3 Probar todo en Postman
+- [ ] 3.4 Archivar el cambio en OpenSpec
+- [ ] 3.5 Commit y push
