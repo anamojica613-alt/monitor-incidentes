@@ -25,3 +25,4 @@ rules:
   tasks:
     - Un cambio a la vez, probado antes de proponer el commit.
     - Actualizar el README, incluida la sección "Qué aprendí".
+    - Cada regla nueva agrega su caso clasificado en docs/pruebas-postman.md y en la colección de Postman.

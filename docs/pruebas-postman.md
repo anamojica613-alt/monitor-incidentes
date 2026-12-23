@@ -1,0 +1,51 @@
+# Pruebas en Postman
+
+Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan datos inventados.
+
+## Cómo ejecutarlas
+1. Inicia la aplicación en IntelliJ (puerto 8080).
+2. En Postman: **Import** y elige `postman/monitor-incidentes.postman_collection.json`.
+3. Abre la colección y pulsa **Run**, sin cambiar el orden: P02 a P07 usan datos de casos anteriores.
+4. Anota el resultado en la columna **Postman**.
+
+## Categorías
+
+| Categoría | Qué comprueba | Casos |
+|---|---|---|
+| Flujo principal | El recorrido normal: crear, asignar y cerrar | P01, P02, P06 |
+| Prioridad automática | La prioridad según el título | P08, P09, P10, P11 |
+| Duplicados | Que no se repitan incidentes sin cerrar | P03, P04, P05, P07 |
+| Seguridad de la entrada | Que el cliente no controle campos del servidor | P12 |
+| Filtro por estado | La lista filtrada por estado | P13, P14 |
+| Validaciones y errores | Las respuestas 400, 404 y 409 | P15, P16, P17, P18, P19 |
+
+## Casos
+
+La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script.
+
+| Caso | Categoría | Descripción | Petición | Datos | Esperado | Verificado | Postman |
+|---|---|---|---|---|---|---|---|
+| P01 | Flujo principal | Crear un incidente | `POST /incidentes` | titulo=`Disco lleno`, servidor=`srv-a` | 201, estado ABIERTO, prioridad MEDIA, fechaCierre vacío | 201 | |
+| P02 | Flujo principal | Asignar responsable | `PUT /incidentes/{id}/asignar?responsable=Laura` | — | 200, estado ASIGNADO, responsable Laura | 200 | |
+| P03 | Duplicados | Repetido con el original asignado | `POST /incidentes` | titulo=`Disco lleno`, servidor=`srv-a` | 409 | 409 | |
+| P04 | Duplicados | Repetido con otras mayúsculas y espacios | `POST /incidentes` | titulo=`  DISCO LLENO `, servidor=`srv-a` | 409 | 409 | |
+| P05 | Duplicados | Mismo título en otro servidor | `POST /incidentes` | titulo=`Disco lleno`, servidor=`srv-b` | 201 | 201 | |
+| P06 | Flujo principal | Cerrar (guarda la fecha de cierre) | `PUT /incidentes/{id}/cerrar` | — | 200, estado CERRADO | 200 | |
+| P07 | Duplicados | Repetido cuando el original está cerrado | `POST /incidentes` | titulo=`Disco lleno`, servidor=`srv-a` | 201 | 201 | |
+| P08 | Prioridad automática | Título con 'caido' | `POST /incidentes` | titulo=`Servidor caido`, servidor=`srv-a` | 201, prioridad ALTA | 201 | |
+| P09 | Prioridad automática | Título con 'CAÍDO' en mayúsculas | `POST /incidentes` | titulo=`Correo CAÍDO`, servidor=`srv-a` | 201, prioridad ALTA | 201 | |
+| P10 | Prioridad automática | Título con 'memoria' | `POST /incidentes` | titulo=`Uso de memoria alto`, servidor=`srv-a` | 201, prioridad MEDIA | 201 | |
+| P11 | Prioridad automática | Título sin palabras clave | `POST /incidentes` | titulo=`Certificado por vencer`, servidor=`srv-a` | 201, prioridad BAJA | 201 | |
+| P12 | Seguridad de la entrada | El cliente intenta fijar id, estado y prioridad | `POST /incidentes` | titulo=`Intento de sobrescritura`, servidor=`srv-a`, id=`1`, estado=`CERRADO`, prioridad=`ALTA`, responsable=`x` | 201, estado ABIERTO, prioridad BAJA, responsable vacío | 201 | |
+| P13 | Filtro por estado | Solo los abiertos | `GET /incidentes?estado=ABIERTO` | — | 200, estado ABIERTO | 200 | |
+| P14 | Filtro por estado | Estado que no existe | `GET /incidentes?estado=PERDIDO` | — | 400 | 400 | |
+| P15 | Validaciones y errores | Título en blanco | `POST /incidentes` | titulo=` `, servidor=`srv-a` | 400 | 400 | |
+| P16 | Validaciones y errores | Sin servidor | `POST /incidentes` | titulo=`Sin servidor` | 400 | 400 | |
+| P17 | Validaciones y errores | Cerrar un incidente ya cerrado | `PUT /incidentes/{id}/cerrar` | — | 409 | 409 | |
+| P18 | Validaciones y errores | Asignar un incidente cerrado | `PUT /incidentes/{id}/asignar?responsable=Laura` | — | 409 | 409 | |
+| P19 | Validaciones y errores | Incidente que no existe | `PUT /incidentes/999999/cerrar` | — | 404 | 404 | |
+
+A cada `servidor` la colección le agrega un número distinto en cada ejecución.
+
+## Pendientes
+Se agregarán cuando existan: búsqueda, páginas, responsable obligatorio y formato de errores.

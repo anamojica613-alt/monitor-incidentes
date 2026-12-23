@@ -27,6 +27,9 @@ Se calcula al crear el incidente, según el título:
 En IntelliJ: clic derecho en `src/test/java` y "Run All Tests".
 Hay pruebas unitarias (la regla de prioridad) y de integración (las rutas, con H2).
 
+## Pruebas en Postman
+Los casos, clasificados por categoría, están en [docs/pruebas-postman.md](docs/pruebas-postman.md).
+
 ## Qué aprendí
 - El puerto 8080 queda ocupado si ejecuto la aplicación dos veces.
 - El Maven del proyecto no era compatible con mi IntelliJ; usé el incluido (Bundled).

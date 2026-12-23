@@ -1,0 +1,580 @@
+{
+  "info": {
+    "name": "Monitor de Incidentes",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "corrida",
+      "value": "1"
+    },
+    {
+      "key": "idDisco",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Un valor nuevo al empezar la colección evita choques con ejecuciones anteriores.",
+          "if (pm.info.requestName.startsWith(\"P01\")) {",
+          "    pm.collectionVariables.set(\"corrida\", Date.now());",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "P01 Crear un incidente",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Disco lleno\",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"estado correcto\", () => pm.expect(pm.response.json().estado).to.eql(\"ABIERTO\"));",
+              "pm.test(\"prioridad correcto\", () => pm.expect(pm.response.json().prioridad).to.eql(\"MEDIA\"));",
+              "pm.test(\"fechaCierre correcto\", () => pm.expect(pm.response.json().fechaCierre).to.eql(null));",
+              "pm.collectionVariables.set(\"idDisco\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P02 Asignar responsable",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/incidentes/{{idDisco}}/asignar?responsable=Laura",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"estado correcto\", () => pm.expect(pm.response.json().estado).to.eql(\"ASIGNADO\"));",
+              "pm.test(\"responsable correcto\", () => pm.expect(pm.response.json().responsable).to.eql(\"Laura\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P03 Repetido con el original asignado",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Disco lleno\",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P04 Repetido con otras mayúsculas y espacios",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"  DISCO LLENO \",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P05 Mismo título en otro servidor",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Disco lleno\",\n  \"servidor\": \"srv-b-{{corrida}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P06 Cerrar (guarda la fecha de cierre)",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/incidentes/{{idDisco}}/cerrar",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"estado correcto\", () => pm.expect(pm.response.json().estado).to.eql(\"CERRADO\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P07 Repetido cuando el original está cerrado",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Disco lleno\",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P08 Título con 'caido'",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Servidor caido\",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"prioridad correcto\", () => pm.expect(pm.response.json().prioridad).to.eql(\"ALTA\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P09 Título con 'CAÍDO' en mayúsculas",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Correo CAÍDO\",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"prioridad correcto\", () => pm.expect(pm.response.json().prioridad).to.eql(\"ALTA\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P10 Título con 'memoria'",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Uso de memoria alto\",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"prioridad correcto\", () => pm.expect(pm.response.json().prioridad).to.eql(\"MEDIA\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P11 Título sin palabras clave",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Certificado por vencer\",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"prioridad correcto\", () => pm.expect(pm.response.json().prioridad).to.eql(\"BAJA\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P12 El cliente intenta fijar id, estado y prioridad",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Intento de sobrescritura\",\n  \"servidor\": \"srv-a-{{corrida}}\",\n  \"id\": 1,\n  \"estado\": \"CERRADO\",\n  \"prioridad\": \"ALTA\",\n  \"responsable\": \"x\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"estado correcto\", () => pm.expect(pm.response.json().estado).to.eql(\"ABIERTO\"));",
+              "pm.test(\"prioridad correcto\", () => pm.expect(pm.response.json().prioridad).to.eql(\"BAJA\"));",
+              "pm.test(\"responsable correcto\", () => pm.expect(pm.response.json().responsable).to.eql(null));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P13 Solo los abiertos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes?estado=ABIERTO",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Todos con estado ABIERTO\", () => pm.response.json().forEach(x => pm.expect(x.estado).to.eql(\"ABIERTO\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P14 Estado que no existe",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes?estado=PERDIDO",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P15 Título en blanco",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \" \",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P16 Sin servidor",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Sin servidor\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P17 Cerrar un incidente ya cerrado",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/incidentes/{{idDisco}}/cerrar",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P18 Asignar un incidente cerrado",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/incidentes/{{idDisco}}/asignar?responsable=Laura",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P19 Incidente que no existe",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/incidentes/999999/cerrar",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
