@@ -22,9 +22,10 @@ public class IncidenteService {
         return repositorio.findAll();
     }
 
-    public Incidente crear(Incidente incidente) {
-        incidente.setEstado(Estado.ABIERTO);
-        incidente.setResponsable(null);
+    public Incidente crear(NuevoIncidente datos) {
+        Incidente incidente = new Incidente();
+        incidente.setTitulo(datos.titulo());
+        incidente.setServidor(datos.servidor());
         incidente.setPrioridad(Prioridad.segunTitulo(incidente.getTitulo()));
         return repositorio.save(incidente);
     }

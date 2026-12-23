@@ -21,6 +21,7 @@ Se calcula al crear el incidente, según el título:
 - El Maven del proyecto no era compatible con mi IntelliJ; usé el incluido (Bundled).
 - En Java no se puede poner guion en el nombre de un paquete.
 - Un enum de Java puede tener métodos; así la regla de prioridad vive junto a sus valores.
+- Recibir la entidad en un POST permitía enviar un `id` y sobrescribir otro incidente; un DTO (`record`) limita lo que el cliente puede enviar.
 
 ## Próximos pasos
 PostgreSQL, pruebas con JUnit y Docker.

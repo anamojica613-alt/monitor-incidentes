@@ -23,8 +23,8 @@ public class IncidenteController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Incidente crear(@Valid @RequestBody Incidente incidente) {
-        return servicio.crear(incidente);
+    public Incidente crear(@Valid @RequestBody NuevoIncidente datos) {
+        return servicio.crear(datos);
     }
 
     @PutMapping("/{id}/asignar")

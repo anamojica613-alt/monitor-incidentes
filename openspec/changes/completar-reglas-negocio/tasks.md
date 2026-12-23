@@ -1,6 +1,6 @@
 ## 1. Base
 - [x] 1.1 Crear IncidenteService y mover las reglas, sin cambiar el comportamiento
-- [ ] 1.2 Recibir un DTO al crear (corrige la sobrescritura por id)
+- [x] 1.2 Recibir un DTO al crear (corrige la sobrescritura por id)
 
 ## 2. Reglas
 - [ ] 2.1 Rechazar duplicados sin cerrar (409)
