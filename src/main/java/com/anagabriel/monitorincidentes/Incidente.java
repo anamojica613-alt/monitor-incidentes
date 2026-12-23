@@ -21,6 +21,9 @@ public class Incidente {
     @Enumerated(EnumType.STRING)
     private Estado estado = Estado.ABIERTO;
 
+    @Enumerated(EnumType.STRING)
+    private Prioridad prioridad;
+
     public Long getId() { return id; }
 
     public String getTitulo() { return titulo; }
@@ -31,6 +34,9 @@ public class Incidente {
 
     public String getResponsable() { return responsable; }
     public void setResponsable(String responsable) { this.responsable = responsable; }
+
+    public Prioridad getPrioridad() { return prioridad; }
+    public void setPrioridad(Prioridad prioridad) { this.prioridad = prioridad; }
 
     public Estado getEstado() { return estado; }
     public void setEstado(Estado estado) { this.estado = estado; }

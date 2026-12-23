@@ -27,6 +27,7 @@ public class IncidenteController {
     public Incidente crear(@Valid @RequestBody Incidente incidente) {
         incidente.setEstado(Estado.ABIERTO);
         incidente.setResponsable(null);
+        incidente.setPrioridad(Prioridad.segunTitulo(incidente.getTitulo()));
         return repositorio.save(incidente);
     }
 
