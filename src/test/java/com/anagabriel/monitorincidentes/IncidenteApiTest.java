@@ -101,6 +101,28 @@ class IncidenteApiTest {
         crear(DISCO).andExpect(status().isCreated());
     }
 
+    // Responsable
+
+    @Test
+    void rechazaUnResponsableEnBlanco() throws Exception {
+        long id = crearYObtenerId(DISCO);
+
+        mvc.perform(put("/incidentes/{id}/asignar", id).param("responsable", " "))
+                .andExpect(status().isBadRequest());
+
+        assertEquals(Estado.ABIERTO, repositorio.findById(id).orElseThrow().getEstado());
+    }
+
+    // Errores
+
+    @Test
+    void losErroresExplicanElMotivo() throws Exception {
+        mvc.perform(put("/incidentes/{id}/cerrar", 999999))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.detail").value("No existe"));
+    }
+
     // Fechas
 
     @Test

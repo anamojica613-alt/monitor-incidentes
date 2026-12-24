@@ -11,6 +11,8 @@ API REST para registrar, asignar y cerrar incidentes de servidores.
 - POST /incidentes : crea un incidente
 - PUT /incidentes/{id}/asignar?responsable=nombre : lo asigna
 - PUT /incidentes/{id}/cerrar : lo cierra (responde 409 si ya está cerrado)
+- Asignar con un responsable vacío o en blanco responde 400
+- Los errores usan el formato Problem Details, con `status` y `detail`
 
 ## Fechas
 Cada incidente guarda `fechaCreacion` y, al cerrarse, `fechaCierre`. Se guardan en UTC.

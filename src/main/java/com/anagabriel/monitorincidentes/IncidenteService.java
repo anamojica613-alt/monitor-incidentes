@@ -39,6 +39,9 @@ public class IncidenteService {
     }
 
     public Incidente asignar(Long id, String responsable) {
+        if (responsable.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El responsable es obligatorio");
+        }
         Incidente incidente = buscarSinCerrar(id);
         incidente.setResponsable(responsable);
         incidente.setEstado(Estado.ASIGNADO);

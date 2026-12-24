@@ -236,7 +236,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));"
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"idAbierto\", pm.response.json().id);"
             ]
           }
         }
@@ -532,7 +533,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Código 409\", () => pm.response.to.have.status(409));"
+              "pm.test(\"Código 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"detail correcto\", () => pm.expect(pm.response.json().detail).to.eql(\"Ya está cerrado\"));"
             ]
           }
         }
@@ -570,7 +572,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Código 404\", () => pm.response.to.have.status(404));"
+              "pm.test(\"Código 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"detail correcto\", () => pm.expect(pm.response.json().detail).to.eql(\"No existe\"));"
             ]
           }
         }
@@ -631,6 +634,25 @@
             "exec": [
               "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
               "pm.test(\"Lista vacía\", () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P23 Asignar un responsable en blanco",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/incidentes/{{idAbierto}}/asignar?responsable=%20",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));"
             ]
           }
         }

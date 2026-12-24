@@ -17,7 +17,7 @@ Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan
 | Duplicados | Que no se repitan incidentes sin cerrar | P03, P04, P05, P07 |
 | Seguridad de la entrada | Que el cliente no controle campos del servidor | P12 |
 | Filtro y búsqueda | La lista filtrada por estado o por texto | P13, P14, P20, P21, P22 |
-| Validaciones y errores | Las respuestas 400, 404 y 409 | P15, P16, P17, P18, P19 |
+| Validaciones y errores | Las respuestas 400, 404 y 409 | P15, P16, P17, P18, P19, P23 |
 
 ## Casos
 
@@ -41,14 +41,15 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P14 | Filtro y búsqueda | Estado que no existe | `GET /incidentes?estado=PERDIDO` | — | 400 | 400 |  |
 | P15 | Validaciones y errores | Título en blanco | `POST /incidentes` | titulo=` `, servidor=`srv-a` | 400 | 400 |  |
 | P16 | Validaciones y errores | Sin servidor | `POST /incidentes` | titulo=`Sin servidor` | 400 | 400 |  |
-| P17 | Validaciones y errores | Cerrar un incidente ya cerrado | `PUT /incidentes/{id}/cerrar` | — | 409 | 409 |  |
+| P17 | Validaciones y errores | Cerrar un incidente ya cerrado | `PUT /incidentes/{id}/cerrar` | — | 409, detail Ya está cerrado | 409 |  |
 | P18 | Validaciones y errores | Asignar un incidente cerrado | `PUT /incidentes/{id}/asignar?responsable=Laura` | — | 409 | 409 |  |
-| P19 | Validaciones y errores | Incidente que no existe | `PUT /incidentes/999999/cerrar` | — | 404 | 404 |  |
+| P19 | Validaciones y errores | Incidente que no existe | `PUT /incidentes/999999/cerrar` | — | 404, detail No existe | 404 |  |
 | P20 | Filtro y búsqueda | Buscar por título en mayúsculas | `GET /incidentes?q=CERTIFICADO` | — | 200, titulo Certificado por vencer | 200 |  |
 | P21 | Filtro y búsqueda | Buscar por servidor y estado | `GET /incidentes?q=srv-b&estado=ABIERTO` | — | 200, titulo Disco lleno | 200 |  |
 | P22 | Filtro y búsqueda | Texto sin coincidencias ('%' no es comodín) | `GET /incidentes?q=%25` | — | 200, lista vacía | 200 |  |
+| P23 | Validaciones y errores | Asignar un responsable en blanco | `PUT /incidentes/{id}/asignar?responsable=%20` | — | 400 | 400 |  |
 
 A cada `servidor` la colección le agrega un número distinto en cada ejecución.
 
 ## Pendientes
-Se agregarán cuando existan: páginas, responsable obligatorio y formato de errores.
+Se agregarán cuando existan: páginas.
