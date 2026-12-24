@@ -14,7 +14,7 @@
 
 ## 3. Cierre de la fase
 - [x] 3.1 Swagger
-- [ ] 3.2 README completo, incluida "Qué aprendí"
+- [x] 3.2 README completo, incluida "Qué aprendí"
 - [x] 3.3 Probar todo en Postman y anotar el resultado en docs/pruebas-postman.md
-- [ ] 3.4 Archivar el cambio en OpenSpec
-- [ ] 3.5 Commit y push
+- [x] 3.4 Archivar el cambio en OpenSpec
+- [x] 3.5 Commit y push
