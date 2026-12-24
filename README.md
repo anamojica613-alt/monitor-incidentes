@@ -6,6 +6,7 @@ API REST para registrar, asignar y cerrar incidentes de servidores.
 
 ## Rutas
 - GET /incidentes : lista los incidentes
+- GET /incidentes?pagina=0&tamano=20 : divide la lista (tamaño máximo 100); la cabecera X-Total-Count indica el total
 - GET /incidentes?estado=ABIERTO : filtra por estado (ABIERTO, ASIGNADO o CERRADO)
 - GET /incidentes?q=disco : busca en el título y el servidor; se puede combinar con estado
 - POST /incidentes : crea un incidente
@@ -13,6 +14,7 @@ API REST para registrar, asignar y cerrar incidentes de servidores.
 - PUT /incidentes/{id}/cerrar : lo cierra (responde 409 si ya está cerrado)
 - Asignar con un responsable vacío o en blanco responde 400
 - Los errores usan el formato Problem Details, con `status` y `detail`
+- Documentación interactiva (Swagger): http://localhost:8080/swagger-ui.html
 
 ## Fechas
 Cada incidente guarda `fechaCreacion` y, al cerrarse, `fechaCierre`. Se guardan en UTC.

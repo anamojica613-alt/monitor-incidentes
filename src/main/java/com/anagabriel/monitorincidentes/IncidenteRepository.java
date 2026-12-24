@@ -1,10 +1,10 @@
 package com.anagabriel.monitorincidentes;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
-import java.util.List;
 
 public interface IncidenteRepository extends JpaRepository<Incidente, Long> {
 
@@ -17,7 +17,7 @@ public interface IncidenteRepository extends JpaRepository<Incidente, Long> {
                    or :texto = '')
             order by i.id
             """)
-    List<Incidente> buscar(@Param("estado") Estado estado, @Param("texto") String texto);
+    Page<Incidente> buscar(@Param("estado") Estado estado, @Param("texto") String texto, Pageable pageable);
 
     boolean existsByTituloIgnoreCaseAndServidorIgnoreCaseAndEstadoNot(String titulo, String servidor, Estado estado);
 }

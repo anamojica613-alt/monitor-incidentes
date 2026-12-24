@@ -657,6 +657,65 @@
           }
         }
       ]
+    },
+    {
+      "name": "P24 Página de dos incidentes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes?pagina=0&tamano=2",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Cantidad por página\", () => pm.expect(pm.response.json()).to.have.lengthOf(2));",
+              "pm.test(\"Cabecera X-Total-Count\", () => pm.response.to.have.header(\"X-Total-Count\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P25 Tamaño mayor de 100",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes?tamano=101",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P26 Página negativa",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes?pagina=-1",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

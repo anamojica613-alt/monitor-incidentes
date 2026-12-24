@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -111,6 +112,44 @@ class IncidenteApiTest {
                 .andExpect(status().isBadRequest());
 
         assertEquals(Estado.ABIERTO, repositorio.findById(id).orElseThrow().getEstado());
+    }
+
+    // Páginas
+
+    @Test
+    void divideLaListaEnPaginas() throws Exception {
+        crearYObtenerId(DISCO);
+        crearYObtenerId("""
+                {"titulo": "Disco lleno", "servidor": "srv-prueba-02"}
+                """);
+        long tercero = crearYObtenerId("""
+                {"titulo": "Disco lleno", "servidor": "srv-prueba-03"}
+                """);
+
+        mvc.perform(get("/incidentes").param("pagina", "1").param("tamano", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(tercero))
+                .andExpect(header().string("X-Total-Count", "3"));
+    }
+
+    @Test
+    void rechazaUnaPaginaOUnTamanoFueraDeRango() throws Exception {
+        mvc.perform(get("/incidentes").param("pagina", "-1"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/incidentes").param("tamano", "0"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/incidentes").param("tamano", "101"))
+                .andExpect(status().isBadRequest());
+    }
+
+    // Documentación
+
+    @Test
+    void publicaLaDocumentacion() throws Exception {
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/incidentes']").exists());
     }
 
     // Errores

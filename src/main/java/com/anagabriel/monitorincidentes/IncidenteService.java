@@ -1,5 +1,7 @@
 package com.anagabriel.monitorincidentes;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -7,7 +9,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
 
 @Service
 @Transactional
@@ -20,8 +21,12 @@ public class IncidenteService {
     }
 
     @Transactional(readOnly = true)
-    public List<Incidente> listar(Estado estado, String q) {
-        return repositorio.buscar(estado, q.strip());
+    public Page<Incidente> listar(Estado estado, String q, int pagina, int tamano) {
+        if (pagina < 0 || tamano < 1 || tamano > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "La página no puede ser negativa y el tamaño va de 1 a 100");
+        }
+        return repositorio.buscar(estado, q.strip(), PageRequest.of(pagina, tamano));
     }
 
     public Incidente crear(NuevoIncidente datos) {

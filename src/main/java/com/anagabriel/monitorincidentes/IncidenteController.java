@@ -1,7 +1,9 @@
 package com.anagabriel.monitorincidentes;
 
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,9 +19,14 @@ public class IncidenteController {
     }
 
     @GetMapping
-    public List<Incidente> listar(@RequestParam(required = false) Estado estado,
-                                  @RequestParam(defaultValue = "") String q) {
-        return servicio.listar(estado, q);
+    public ResponseEntity<List<Incidente>> listar(@RequestParam(required = false) Estado estado,
+                                                  @RequestParam(defaultValue = "") String q,
+                                                  @RequestParam(defaultValue = "0") int pagina,
+                                                  @RequestParam(defaultValue = "20") int tamano) {
+        Page<Incidente> resultado = servicio.listar(estado, q, pagina, tamano);
+        return ResponseEntity.ok()
+                .header("X-Total-Count", String.valueOf(resultado.getTotalElements()))
+                .body(resultado.getContent());
     }
 
     @PostMapping
