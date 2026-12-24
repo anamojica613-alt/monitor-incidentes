@@ -26,31 +26,31 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 
 | Caso | Categoría | Descripción | Petición | Datos | Esperado | Verificado | Postman |
 |---|---|---|---|---|---|---|---|
-| P01 | Flujo principal | Crear un incidente | `POST /incidentes` | titulo=`Disco lleno`, servidor=`srv-a` | 201, estado ABIERTO, prioridad MEDIA, fechaCierre vacío | 201 |  |
-| P02 | Flujo principal | Asignar responsable | `PUT /incidentes/{id}/asignar?responsable=Laura` | — | 200, estado ASIGNADO, responsable Laura | 200 |  |
-| P03 | Duplicados | Repetido con el original asignado | `POST /incidentes` | titulo=`Disco lleno`, servidor=`srv-a` | 409 | 409 |  |
-| P04 | Duplicados | Repetido con otras mayúsculas y espacios | `POST /incidentes` | titulo=`  DISCO LLENO `, servidor=`srv-a` | 409 | 409 |  |
-| P05 | Duplicados | Mismo título en otro servidor | `POST /incidentes` | titulo=`Disco lleno`, servidor=`srv-b` | 201 | 201 |  |
-| P06 | Flujo principal | Cerrar (guarda la fecha de cierre) | `PUT /incidentes/{id}/cerrar` | — | 200, estado CERRADO | 200 |  |
-| P07 | Duplicados | Repetido cuando el original está cerrado | `POST /incidentes` | titulo=`Disco lleno`, servidor=`srv-a` | 201 | 201 |  |
-| P08 | Prioridad automática | Título con 'caido' | `POST /incidentes` | titulo=`Servidor caido`, servidor=`srv-a` | 201, prioridad ALTA | 201 |  |
-| P09 | Prioridad automática | Título con 'CAÍDO' en mayúsculas | `POST /incidentes` | titulo=`Correo CAÍDO`, servidor=`srv-a` | 201, prioridad ALTA | 201 |  |
-| P10 | Prioridad automática | Título con 'memoria' | `POST /incidentes` | titulo=`Uso de memoria alto`, servidor=`srv-a` | 201, prioridad MEDIA | 201 |  |
-| P11 | Prioridad automática | Título sin palabras clave | `POST /incidentes` | titulo=`Certificado por vencer`, servidor=`srv-a` | 201, prioridad BAJA | 201 |  |
-| P12 | Seguridad de la entrada | El cliente intenta fijar id, estado y prioridad | `POST /incidentes` | titulo=`Intento de sobrescritura`, servidor=`srv-a`, id=`1`, estado=`CERRADO`, prioridad=`ALTA`, responsable=`x` | 201, estado ABIERTO, prioridad BAJA, responsable vacío | 201 |  |
-| P13 | Filtro y búsqueda | Solo los abiertos | `GET /incidentes?estado=ABIERTO` | — | 200, estado ABIERTO | 200 |  |
-| P14 | Filtro y búsqueda | Estado que no existe | `GET /incidentes?estado=PERDIDO` | — | 400 | 400 |  |
-| P15 | Validaciones y errores | Título en blanco | `POST /incidentes` | titulo=` `, servidor=`srv-a` | 400 | 400 |  |
-| P16 | Validaciones y errores | Sin servidor | `POST /incidentes` | titulo=`Sin servidor` | 400 | 400 |  |
-| P17 | Validaciones y errores | Cerrar un incidente ya cerrado | `PUT /incidentes/{id}/cerrar` | — | 409, detail Ya está cerrado | 409 |  |
-| P18 | Validaciones y errores | Asignar un incidente cerrado | `PUT /incidentes/{id}/asignar?responsable=Laura` | — | 409 | 409 |  |
-| P19 | Validaciones y errores | Incidente que no existe | `PUT /incidentes/999999/cerrar` | — | 404, detail No existe | 404 |  |
-| P20 | Filtro y búsqueda | Buscar por título en mayúsculas | `GET /incidentes?q=CERTIFICADO` | — | 200, titulo Certificado por vencer | 200 |  |
-| P21 | Filtro y búsqueda | Buscar por servidor y estado | `GET /incidentes?q=srv-b&estado=ABIERTO` | — | 200, titulo Disco lleno | 200 |  |
-| P22 | Filtro y búsqueda | Texto sin coincidencias ('%' no es comodín) | `GET /incidentes?q=%25` | — | 200, lista vacía | 200 |  |
-| P23 | Validaciones y errores | Asignar un responsable en blanco | `PUT /incidentes/{id}/asignar?responsable=%20` | — | 400 | 400 |  |
-| P24 | Páginas | Página de dos incidentes | `GET /incidentes?pagina=0&tamano=2` | — | 200, 2 elementos y X-Total-Count | 200 |  |
-| P25 | Páginas | Tamaño mayor de 100 | `GET /incidentes?tamano=101` | — | 400 | 400 |  |
-| P26 | Páginas | Página negativa | `GET /incidentes?pagina=-1` | — | 400 | 400 |  |
+| P01 | Flujo principal | Crear un incidente | `POST /incidentes` | titulo=`Disco lleno`, servidor=`srv-a` | 201, estado ABIERTO, prioridad MEDIA, fechaCierre vacío | 201 | Verde |
+| P02 | Flujo principal | Asignar responsable | `PUT /incidentes/{id}/asignar?responsable=Laura` | — | 200, estado ASIGNADO, responsable Laura | 200 | Verde |
+| P03 | Duplicados | Repetido con el original asignado | `POST /incidentes` | titulo=`Disco lleno`, servidor=`srv-a` | 409 | 409 | Verde |
+| P04 | Duplicados | Repetido con otras mayúsculas y espacios | `POST /incidentes` | titulo=`  DISCO LLENO `, servidor=`srv-a` | 409 | 409 | Verde |
+| P05 | Duplicados | Mismo título en otro servidor | `POST /incidentes` | titulo=`Disco lleno`, servidor=`srv-b` | 201 | 201 | Verde |
+| P06 | Flujo principal | Cerrar (guarda la fecha de cierre) | `PUT /incidentes/{id}/cerrar` | — | 200, estado CERRADO | 200 | Verde |
+| P07 | Duplicados | Repetido cuando el original está cerrado | `POST /incidentes` | titulo=`Disco lleno`, servidor=`srv-a` | 201 | 201 | Verde |
+| P08 | Prioridad automática | Título con 'caido' | `POST /incidentes` | titulo=`Servidor caido`, servidor=`srv-a` | 201, prioridad ALTA | 201 | Verde |
+| P09 | Prioridad automática | Título con 'CAÍDO' en mayúsculas | `POST /incidentes` | titulo=`Correo CAÍDO`, servidor=`srv-a` | 201, prioridad ALTA | 201 | Verde |
+| P10 | Prioridad automática | Título con 'memoria' | `POST /incidentes` | titulo=`Uso de memoria alto`, servidor=`srv-a` | 201, prioridad MEDIA | 201 | Verde |
+| P11 | Prioridad automática | Título sin palabras clave | `POST /incidentes` | titulo=`Certificado por vencer`, servidor=`srv-a` | 201, prioridad BAJA | 201 | Verde |
+| P12 | Seguridad de la entrada | El cliente intenta fijar id, estado y prioridad | `POST /incidentes` | titulo=`Intento de sobrescritura`, servidor=`srv-a`, id=`1`, estado=`CERRADO`, prioridad=`ALTA`, responsable=`x` | 201, estado ABIERTO, prioridad BAJA, responsable vacío | 201 | Verde |
+| P13 | Filtro y búsqueda | Solo los abiertos | `GET /incidentes?estado=ABIERTO` | — | 200, estado ABIERTO | 200 | Verde |
+| P14 | Filtro y búsqueda | Estado que no existe | `GET /incidentes?estado=PERDIDO` | — | 400 | 400 | Verde |
+| P15 | Validaciones y errores | Título en blanco | `POST /incidentes` | titulo=` `, servidor=`srv-a` | 400 | 400 | Verde |
+| P16 | Validaciones y errores | Sin servidor | `POST /incidentes` | titulo=`Sin servidor` | 400 | 400 | Verde |
+| P17 | Validaciones y errores | Cerrar un incidente ya cerrado | `PUT /incidentes/{id}/cerrar` | — | 409, detail Ya está cerrado | 409 | Verde |
+| P18 | Validaciones y errores | Asignar un incidente cerrado | `PUT /incidentes/{id}/asignar?responsable=Laura` | — | 409 | 409 | Verde |
+| P19 | Validaciones y errores | Incidente que no existe | `PUT /incidentes/999999/cerrar` | — | 404, detail No existe | 404 | Verde |
+| P20 | Filtro y búsqueda | Buscar por título en mayúsculas | `GET /incidentes?q=CERTIFICADO` | — | 200, titulo Certificado por vencer | 200 | Verde |
+| P21 | Filtro y búsqueda | Buscar por servidor y estado | `GET /incidentes?q=srv-b&estado=ABIERTO` | — | 200, titulo Disco lleno | 200 | Verde |
+| P22 | Filtro y búsqueda | Texto sin coincidencias ('%' no es comodín) | `GET /incidentes?q=%25` | — | 200, lista vacía | 200 | Verde |
+| P23 | Validaciones y errores | Asignar un responsable en blanco | `PUT /incidentes/{id}/asignar?responsable=%20` | — | 400 | 400 | Verde |
+| P24 | Páginas | Página de dos incidentes | `GET /incidentes?pagina=0&tamano=2` | — | 200, 2 elementos y X-Total-Count | 200 | Verde |
+| P25 | Páginas | Tamaño mayor de 100 | `GET /incidentes?tamano=101` | — | 400 | 400 | Verde |
+| P26 | Páginas | Página negativa | `GET /incidentes?pagina=-1` | — | 400 | 400 | Verde |
 
 A cada `servidor` la colección le agrega un número distinto en cada ejecución.
