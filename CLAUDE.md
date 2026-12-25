@@ -12,29 +12,27 @@ API REST de portafolio para registrar, asignar y cerrar incidentes de servidores
 
 ## Entorno
 - Windows, IntelliJ IDEA 2025.1, terminal PowerShell.
-- Java 21, Spring Boot 4.2.1, Maven, Spring Web, Spring Data JPA, H2 (en memoria), Validation.
+- Java 21, Spring Boot 4.2.1, Maven, Spring Web, Spring Data JPA, PostgreSQL, Flyway, H2 (en las pruebas), Validation.
 - En IntelliJ, Maven está configurado como "Bundled (Maven 3)" porque el wrapper falló al sincronizar.
+- Docker Desktop: `docker compose up --build` (la contraseña va en `.env`, que no se sube).
 - Puerto 8080. Las pruebas manuales las hago con Postman.
 - OpenSpec en PowerShell: `openspec.cmd` (los scripts `.ps1` están bloqueados).
 - Repositorio: https://github.com/anamojica613-alt/monitor-incidentes (rama main).
 
-## Estado actual (2026-12-24)
-Fases 1 y 2 terminadas y subidas a GitHub, en el paquete `com.anagabriel.monitorincidentes`:
+## Estado actual (2026-12-25): versión 1.0
+Terminada y subida a GitHub, en el paquete `com.anagabriel.monitorincidentes`:
 reglas de negocio en `IncidenteService`, DTO `NuevoIncidente`, filtro, búsqueda, páginas,
-errores con Problem Details, Swagger y pruebas JUnit.
+errores con Problem Details, Swagger, pruebas JUnit, PostgreSQL con Flyway y Docker Compose.
 
-- Comportamiento actual: `openspec/specs/gestion-incidentes/spec.md`.
+- Comportamiento actual: `openspec/specs/`.
 - Casos de Postman: `docs/pruebas-postman.md` y la carpeta `postman`. Cada regla nueva agrega su caso.
 
-## Siguiente paso: fase 3
-PostgreSQL con relaciones (clientes, servidores, aplicaciones, responsables) e historial de cambios.
-Antes, comprobar si PostgreSQL está instalado y crear la propuesta en OpenSpec.
-
-## Después
-4. Usuarios, roles y seguridad (JWT).
-5. SLA, avisos a Teams e informes.
-6. Tablero en Angular.
-7. Docker y publicación.
+## Pendiente
+- Clientes, servidores, aplicaciones, responsables e historial de cambios.
+- Usuarios, roles y seguridad (JWT).
+- SLA, avisos a Teams e informes.
+- Tablero en Angular.
+- Publicación en un servidor.
 
 Las pruebas se escriben junto con cada regla.
 Una fase termina cuando funciona en Postman, puedo explicar cada archivo, el README está al día
