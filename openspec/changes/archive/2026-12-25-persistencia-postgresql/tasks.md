@@ -10,4 +10,4 @@
 ## 3. Cierre
 - [x] 3.1 Comprobar en Postman que los datos sobreviven a un reinicio
 - [x] 3.2 README, incluida "Qué aprendí"
-- [ ] 3.3 Archivar el cambio, commit y push
+- [x] 3.3 Archivar el cambio, commit y push
