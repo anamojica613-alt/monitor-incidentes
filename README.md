@@ -5,6 +5,17 @@ Proyecto de portafolio con datos inventados.
 
 **Tecnologías:** Java 21, Spring Boot 4, Spring Data JPA, PostgreSQL, Flyway, H2 (en las pruebas), Maven, JUnit, Swagger y OpenSpec.
 
+## Versión 1.0
+Registrar, asignar y cerrar incidentes, con prioridad automática, control de duplicados, filtro, búsqueda, páginas, PostgreSQL con Flyway, Swagger, pruebas y Docker. Lo que queda para después está en "Próximos pasos".
+
+## Ejecutar con Docker
+1. Instala Docker Desktop.
+2. Crea un archivo `.env` en la raíz con `DB_PASSWORD=` y una contraseña.
+3. Ejecuta `docker compose up --build`.
+4. Abre http://localhost:8080/swagger-ui.html
+
+Para detenerlo: `docker compose down`. Los datos se conservan.
+
 ## Cómo ejecutarlo
 1. Instala PostgreSQL y crea la base `monitor`.
 2. En IntelliJ, define las variables de entorno `DB_USER` y `DB_PASSWORD` en la configuración de ejecución (Run/Debug Configurations).
@@ -66,6 +77,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - La IA se limitó a revisar y planear.
 - Hice yo: instalar PostgreSQL, crear la base `monitor`, las variables de entorno `DB_USER`/`DB_PASSWORD`, la migración de Flyway, el índice único parcial y la verificación de persistencia.
 
+**Docker (versión 1.0)**
+- Hice yo, con huecos y pistas de la IA: el Dockerfile, `.dockerignore` y `compose.yaml`.
+- Hizo la IA: la propuesta de OpenSpec, la instalación de WSL y Docker Desktop y la comprobación final.
+
 ## Qué aprendí
 - El puerto 8080 queda ocupado si ejecuto la aplicación dos veces.
 - El Maven del proyecto no era compatible con mi IntelliJ; usé el incluido (Bundled).
@@ -87,4 +102,4 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 2. Usuarios, roles y seguridad (JWT).
 3. Tiempos de atención, avisos a Teams e informes.
 4. Tablero en Angular.
-5. Docker y publicación.
+5. Publicación en un servidor.
