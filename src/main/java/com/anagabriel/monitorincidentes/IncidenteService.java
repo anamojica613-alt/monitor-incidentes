@@ -16,9 +16,11 @@ import java.time.temporal.ChronoUnit;
 public class IncidenteService {
 
     private final IncidenteRepository repositorio;
+    private final ServidorRepository servidores;
 
-    public IncidenteService(IncidenteRepository repositorio) {
+    public IncidenteService(IncidenteRepository repositorio, ServidorRepository servidores) {
         this.repositorio = repositorio;
+        this.servidores = servidores;
     }
 
     @Transactional(readOnly = true)
@@ -32,13 +34,16 @@ public class IncidenteService {
 
     public Incidente crear(NuevoIncidente datos) {
         String titulo = datos.titulo().strip();
-        String servidor = datos.servidor().strip();
-        if (repositorio.existsByTituloIgnoreCaseAndServidorIgnoreCaseAndEstadoNot(titulo, servidor, Estado.CERRADO)) {
+        Servidor servidor = servidores.findById(datos.servidorId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "El servidor no existe"));
+        if (repositorio.existsByTituloIgnoreCaseAndServidorRegistradoIdAndEstadoNot(
+                titulo, servidor.getId(), Estado.CERRADO)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un incidente sin cerrar igual");
         }
         Incidente incidente = new Incidente();
         incidente.setTitulo(titulo);
-        incidente.setServidor(servidor);
+        incidente.setServidor(servidor.getNombre());
+        incidente.setServidorRegistrado(servidor);
         incidente.setPrioridad(Prioridad.segunTitulo(titulo));
         incidente.setFechaCreacion(ahora());
         try {

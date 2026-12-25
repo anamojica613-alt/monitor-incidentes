@@ -1,6 +1,7 @@
 package com.anagabriel.monitorincidentes;
 
 import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,31 +24,56 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class IncidenteApiTest {
 
-    private static final String DISCO = """
-            {"titulo": "Disco lleno", "servidor": "srv-prueba-01"}
-            """;
-
     @Autowired
     private MockMvc mvc;
 
     @Autowired
     private IncidenteRepository repositorio;
 
+    @Autowired
+    private ServidorRepository servidores;
+
+    @Autowired
+    private ClienteRepository clientes;
+
+    private long clienteId;
+    private long servidorId;
+
     @BeforeEach
-    void limpiar() {
+    void preparar() {
         repositorio.deleteAll();
+        servidores.deleteAll();
+        clientes.deleteAll();
+
+        clienteId = crearCliente("Cliente Prueba");
+        servidorId = crearServidor("srv-prueba-01", clienteId);
+    }
+
+    @AfterEach
+    void limpiarDespues() {
+        repositorio.deleteAll();
+        servidores.deleteAll();
+        clientes.deleteAll();
+    }
+
+    // El id del servidor cambia en cada prueba porque @BeforeEach crea uno nuevo;
+    // por eso ya no puede ser una constante y el JSON lleva el servidorId adentro.
+    private String disco() {
+        return """
+                {"titulo": "Disco lleno", "servidorId": %d}
+                """.formatted(servidorId);
     }
 
     // DTO
 
     @Test
     void alCrearIgnoraLosCamposQueControlaElServidor() throws Exception {
-        long primero = crearYObtenerId(DISCO);
+        long primero = crearYObtenerId(disco());
 
         crear("""
-                {"id": %d, "titulo": "Otro", "servidor": "srv-prueba-02", "estado": "CERRADO",
+                {"id": %d, "titulo": "Otro", "servidorId": %d, "estado": "CERRADO",
                  "responsable": "x", "prioridad": "ALTA", "fechaCierre": "2000-01-01T00:00:00Z"}
-                """.formatted(primero))
+                """.formatted(primero, servidorId))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.estado").value("ABIERTO"))
                 .andExpect(jsonPath("$.responsable").isEmpty())
@@ -61,7 +87,14 @@ class IncidenteApiTest {
     @Test
     void rechazaUnTituloEnBlanco() throws Exception {
         crear("""
-                {"titulo": " ", "servidor": "srv-prueba-01"}
+                {"titulo": " ", "servidorId": %d}
+                """.formatted(servidorId)).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rechazaUnServidorQueNoExiste() throws Exception {
+        crear("""
+                {"titulo": "Disco lleno", "servidorId": 999999}
                 """).andExpect(status().isBadRequest());
     }
 
@@ -69,44 +102,47 @@ class IncidenteApiTest {
 
     @Test
     void rechazaUnDuplicadoAunqueCambienMayusculasYEspacios() throws Exception {
-        crearYObtenerId(DISCO);
+        crearYObtenerId(disco());
 
         crear("""
-                {"titulo": "  DISCO LLENO ", "servidor": "SRV-PRUEBA-01 "}
-                """).andExpect(status().isConflict());
+                {"titulo": "  DISCO LLENO ", "servidorId": %d}
+                """.formatted(servidorId)).andExpect(status().isConflict());
     }
 
     @Test
     void rechazaUnDuplicadoDeUnIncidenteAsignado() throws Exception {
-        long id = crearYObtenerId(DISCO);
+        long id = crearYObtenerId(disco());
         mvc.perform(put("/incidentes/{id}/asignar", id).param("responsable", "Laura"))
                 .andExpect(status().isOk());
 
-        crear(DISCO).andExpect(status().isConflict());
+        crear(disco()).andExpect(status().isConflict());
     }
 
     @Test
-    void permiteElMismoTituloEnOtroServidor() throws Exception {
-        crearYObtenerId(DISCO);
+    void permiteElMismoTituloEnUnServidorDelMismoNombreEnOtroCliente() throws Exception {
+        crearYObtenerId(disco());
+
+        long otroCliente = crearCliente("Otro Cliente");
+        long otroServidor = crearServidor("srv-prueba-01", otroCliente);
 
         crear("""
-                {"titulo": "Disco lleno", "servidor": "srv-prueba-02"}
-                """).andExpect(status().isCreated());
+                {"titulo": "Disco lleno", "servidorId": %d}
+                """.formatted(otroServidor)).andExpect(status().isCreated());
     }
 
     @Test
     void permiteRepetirCuandoElAnteriorEstaCerrado() throws Exception {
-        long id = crearYObtenerId(DISCO);
+        long id = crearYObtenerId(disco());
         mvc.perform(put("/incidentes/{id}/cerrar", id)).andExpect(status().isOk());
 
-        crear(DISCO).andExpect(status().isCreated());
+        crear(disco()).andExpect(status().isCreated());
     }
 
     // Responsable
 
     @Test
     void rechazaUnResponsableEnBlanco() throws Exception {
-        long id = crearYObtenerId(DISCO);
+        long id = crearYObtenerId(disco());
 
         mvc.perform(put("/incidentes/{id}/asignar", id).param("responsable", " "))
                 .andExpect(status().isBadRequest());
@@ -118,13 +154,15 @@ class IncidenteApiTest {
 
     @Test
     void divideLaListaEnPaginas() throws Exception {
-        crearYObtenerId(DISCO);
+        crearYObtenerId(disco());
+        long servidor2 = crearServidor("srv-prueba-02", clienteId);
         crearYObtenerId("""
-                {"titulo": "Disco lleno", "servidor": "srv-prueba-02"}
-                """);
+                {"titulo": "Disco lleno", "servidorId": %d}
+                """.formatted(servidor2));
+        long servidor3 = crearServidor("srv-prueba-03", clienteId);
         long tercero = crearYObtenerId("""
-                {"titulo": "Disco lleno", "servidor": "srv-prueba-03"}
-                """);
+                {"titulo": "Disco lleno", "servidorId": %d}
+                """.formatted(servidor3));
 
         mvc.perform(get("/incidentes").param("pagina", "1").param("tamano", "2"))
                 .andExpect(status().isOk())
@@ -166,7 +204,7 @@ class IncidenteApiTest {
 
     @Test
     void registraLaFechaDeCreacionYLuegoLaDeCierre() throws Exception {
-        crear(DISCO)
+        crear(disco())
                 .andExpect(jsonPath("$.fechaCreacion").isNotEmpty())
                 .andExpect(jsonPath("$.fechaCierre").isEmpty());
         long id = repositorio.findAll().getFirst().getId();
@@ -180,9 +218,9 @@ class IncidenteApiTest {
 
     @Test
     void filtraPorEstado() throws Exception {
-        long cerrado = crearYObtenerId(DISCO);
+        long cerrado = crearYObtenerId(disco());
         mvc.perform(put("/incidentes/{id}/cerrar", cerrado)).andExpect(status().isOk());
-        long abierto = crearYObtenerId(DISCO);
+        long abierto = crearYObtenerId(disco());
 
         mvc.perform(get("/incidentes").param("estado", "ABIERTO"))
                 .andExpect(status().isOk())
@@ -202,10 +240,11 @@ class IncidenteApiTest {
 
     @Test
     void buscaEnElTituloYEnElServidorSinImportarMayusculas() throws Exception {
-        long disco = crearYObtenerId(DISCO);
+        long disco = crearYObtenerId(disco());
+        long servidorCorreo = crearServidor("srv-correo", clienteId);
         long correo = crearYObtenerId("""
-                {"titulo": "Correo caido", "servidor": "srv-correo"}
-                """);
+                {"titulo": "Correo caido", "servidorId": %d}
+                """.formatted(servidorCorreo));
 
         mvc.perform(get("/incidentes").param("q", "DISCO"))
                 .andExpect(jsonPath("$.length()").value(1))
@@ -217,9 +256,9 @@ class IncidenteApiTest {
 
     @Test
     void combinaLaBusquedaConElEstado() throws Exception {
-        long cerrado = crearYObtenerId(DISCO);
+        long cerrado = crearYObtenerId(disco());
         mvc.perform(put("/incidentes/{id}/cerrar", cerrado)).andExpect(status().isOk());
-        long abierto = crearYObtenerId(DISCO);
+        long abierto = crearYObtenerId(disco());
 
         mvc.perform(get("/incidentes").param("q", "disco").param("estado", "ABIERTO"))
                 .andExpect(jsonPath("$.length()").value(1))
@@ -228,11 +267,24 @@ class IncidenteApiTest {
 
     @Test
     void elSignoDePorcentajeNoEsUnComodin() throws Exception {
-        crearYObtenerId(DISCO);
+        crearYObtenerId(disco());
 
         mvc.perform(get("/incidentes").param("q", "%"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    private long crearCliente(String nombre) {
+        Cliente cliente = new Cliente();
+        cliente.setNombre(nombre);
+        return clientes.save(cliente).getId();
+    }
+
+    private long crearServidor(String nombre, long clienteId) {
+        Servidor servidor = new Servidor();
+        servidor.setNombre(nombre);
+        servidor.setCliente(clientes.findById(clienteId).orElseThrow());
+        return servidores.save(servidor).getId();
     }
 
     private ResultActions crear(String json) throws Exception {

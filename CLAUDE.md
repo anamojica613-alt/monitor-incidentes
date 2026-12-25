@@ -26,13 +26,14 @@ errores con Problem Details, Swagger, pruebas JUnit, PostgreSQL con Flyway y Doc
 
 Después se agregó el registro y la lista de clientes (`ClienteService`, migraciones V3 y V4)
 y de sus servidores (`ServidorService`, migraciones V5 y V6).
-Siguen, uno a la vez: vínculo del incidente con el servidor e historial.
+Cada incidente nuevo apunta a un servidor registrado (`servidorId`, migraciones V7 y V8).
+Sigue: historial de cambios.
 
 - Comportamiento actual: `openspec/specs/`.
 - Casos de Postman: `docs/pruebas-postman.md` y la carpeta `postman`. Cada regla nueva agrega su caso.
 
 ## Pendiente
-- Vínculo de incidentes con servidores, aplicaciones, responsables e historial de cambios.
+- Aplicaciones, responsables e historial de cambios.
 - Usuarios, roles y seguridad (JWT).
 - SLA, avisos a Teams e informes.
 - Tablero en Angular.

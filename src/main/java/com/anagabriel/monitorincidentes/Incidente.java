@@ -1,5 +1,6 @@
 package com.anagabriel.monitorincidentes;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
@@ -17,6 +18,10 @@ public class Incidente {
 
     @NotBlank
     private String servidor;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "servidor_id")
+    private Servidor servidorRegistrado;
 
     private String responsable;
 
@@ -37,6 +42,14 @@ public class Incidente {
 
     public String getServidor() { return servidor; }
     public void setServidor(String servidor) { this.servidor = servidor; }
+
+    @JsonIgnore
+    public Servidor getServidorRegistrado() { return servidorRegistrado; }
+    public void setServidorRegistrado(Servidor servidorRegistrado) { this.servidorRegistrado = servidorRegistrado; }
+
+    public Long getServidorId() {
+        return servidorRegistrado == null ? null : servidorRegistrado.getId();
+    }
 
     public String getResponsable() { return responsable; }
     public void setResponsable(String responsable) { this.responsable = responsable; }

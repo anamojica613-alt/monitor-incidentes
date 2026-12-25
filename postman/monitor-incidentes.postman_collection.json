@@ -24,7 +24,7 @@
         "type": "text/javascript",
         "exec": [
           "// Un valor nuevo al empezar la colección evita choques con ejecuciones anteriores.",
-          "if (pm.info.requestName.startsWith(\"P01\")) {",
+          "if (pm.info.requestName.startsWith(\"S01\")) {",
           "    pm.collectionVariables.set(\"corrida\", Date.now());",
           "}"
         ]
@@ -32,6 +32,108 @@
     }
   ],
   "item": [
+    {
+      "name": "S01 Preparar cliente",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/clientes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cliente Incidentes {{corrida}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"idClienteInc\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "S02 Preparar servidor srv-a",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/servidores",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"srv-a-{{corrida}}\",\n  \"clienteId\": {{idClienteInc}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"idSrvA\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "S03 Preparar servidor srv-b",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/servidores",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"srv-b-{{corrida}}\",\n  \"clienteId\": {{idClienteInc}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"idSrvB\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
     {
       "name": "P01 Crear un incidente",
       "request": {
@@ -45,7 +147,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"titulo\": \"Disco lleno\",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "raw": "{\n  \"titulo\": \"Disco lleno\",\n  \"servidorId\": {{idSrvA}}\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -103,7 +205,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"titulo\": \"Disco lleno\",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "raw": "{\n  \"titulo\": \"Disco lleno\",\n  \"servidorId\": {{idSrvA}}\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -136,7 +238,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"titulo\": \"  DISCO LLENO \",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "raw": "{\n  \"titulo\": \"  DISCO LLENO \",\n  \"servidorId\": {{idSrvA}}\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -169,7 +271,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"titulo\": \"Disco lleno\",\n  \"servidor\": \"srv-b-{{corrida}}\"\n}",
+          "raw": "{\n  \"titulo\": \"Disco lleno\",\n  \"servidorId\": {{idSrvB}}\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -222,7 +324,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"titulo\": \"Disco lleno\",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "raw": "{\n  \"titulo\": \"Disco lleno\",\n  \"servidorId\": {{idSrvA}}\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -256,7 +358,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"titulo\": \"Servidor caido\",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "raw": "{\n  \"titulo\": \"Servidor caido\",\n  \"servidorId\": {{idSrvA}}\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -290,7 +392,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"titulo\": \"Correo CAÍDO\",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "raw": "{\n  \"titulo\": \"Correo CAÍDO\",\n  \"servidorId\": {{idSrvA}}\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -324,7 +426,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"titulo\": \"Uso de memoria alto\",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "raw": "{\n  \"titulo\": \"Uso de memoria alto\",\n  \"servidorId\": {{idSrvA}}\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -358,7 +460,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"titulo\": \"Certificado por vencer\",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "raw": "{\n  \"titulo\": \"Certificado por vencer\",\n  \"servidorId\": {{idSrvA}}\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -392,7 +494,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"titulo\": \"Intento de sobrescritura\",\n  \"servidor\": \"srv-a-{{corrida}}\",\n  \"id\": 1,\n  \"estado\": \"CERRADO\",\n  \"prioridad\": \"ALTA\",\n  \"responsable\": \"x\"\n}",
+          "raw": "{\n  \"titulo\": \"Intento de sobrescritura\",\n  \"servidorId\": {{idSrvA}},\n  \"id\": 1,\n  \"estado\": \"CERRADO\",\n  \"prioridad\": \"ALTA\",\n  \"responsable\": \"x\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -467,7 +569,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"titulo\": \" \",\n  \"servidor\": \"srv-a-{{corrida}}\"\n}",
+          "raw": "{\n  \"titulo\": \" \",\n  \"servidorId\": {{idSrvA}}\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -974,7 +1076,8 @@
               "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
               "const corrida = pm.collectionVariables.get(\"corrida\");",
               "pm.test(\"nombre sin espacios\", () => pm.expect(pm.response.json().nombre).to.eql(\"srv-web-\" + corrida));",
-              "pm.test(\"nombre del cliente\", () => pm.expect(pm.response.json().clienteNombre).to.eql(\"Comercial Andina \" + corrida));"
+              "pm.test(\"nombre del cliente\", () => pm.expect(pm.response.json().clienteNombre).to.eql(\"Comercial Andina \" + corrida));",
+              "pm.collectionVariables.set(\"idSrvWeb1\", pm.response.json().id);"
             ]
           }
         }
@@ -1041,7 +1144,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));"
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"idSrvWeb2\", pm.response.json().id);"
             ]
           }
         }
@@ -1165,6 +1269,130 @@
               "const mios = pm.response.json().filter(x => x.nombre === nombre);",
               "pm.test(\"Uno por cada cliente\", () => pm.expect(mios).to.have.lengthOf(2));",
               "pm.test(\"Con nombre de cliente\", () => mios.forEach(x => pm.expect(x.clienteNombre).to.be.a(\"string\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P41 Incidente en un servidor registrado",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Vinculo {{corrida}}\",\n  \"servidorId\": {{idSrvWeb1}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"servidorId\", () => pm.expect(pm.response.json().servidorId).to.eql(Number(pm.collectionVariables.get(\"idSrvWeb1\"))));",
+              "pm.test(\"nombre del servidor\", () => pm.expect(pm.response.json().servidor).to.eql(\"srv-web-\" + pm.collectionVariables.get(\"corrida\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P42 Mismo título en servidor homónimo de otro cliente",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Vinculo {{corrida}}\",\n  \"servidorId\": {{idSrvWeb2}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P43 Servidor que no existe",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Vinculo {{corrida}}\",\n  \"servidorId\": 999999\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"detail correcto\", () => pm.expect(pm.response.json().detail).to.eql(\"El servidor no existe\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P44 Incidentes anteriores al vínculo",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes?tamano=100",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "const lista = pm.response.json();",
+              "pm.test(\"Todos traen servidor y servidorId\", () => lista.forEach(x => { pm.expect(x).to.have.property(\"servidorId\"); pm.expect(x.servidor).to.be.a(\"string\"); }));",
+              "console.log(\"Sin vínculo:\", lista.filter(x => x.servidorId === null).length);"
             ]
           }
         }

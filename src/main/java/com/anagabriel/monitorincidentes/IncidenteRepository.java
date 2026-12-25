@@ -19,5 +19,5 @@ public interface IncidenteRepository extends JpaRepository<Incidente, Long> {
             """)
     Page<Incidente> buscar(@Param("estado") Estado estado, @Param("texto") String texto, Pageable pageable);
 
-    boolean existsByTituloIgnoreCaseAndServidorIgnoreCaseAndEstadoNot(String titulo, String servidor, Estado estado);
+    boolean existsByTituloIgnoreCaseAndServidorRegistradoIdAndEstadoNot(String titulo, Long servidorId, Estado estado);
 }

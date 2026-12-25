@@ -5,7 +5,7 @@ Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan
 ## Cómo ejecutarlas
 1. Inicia la aplicación en IntelliJ (puerto 8080).
 2. En Postman: **Import** y elige `postman/monitor-incidentes.postman_collection.json`.
-3. Abre la colección y pulsa **Run**, sin cambiar el orden: P02 a P07, P28, P32 a P36 y P40 usan datos de casos anteriores.
+3. Abre la colección y pulsa **Run**, sin cambiar el orden: S01 a S03 crean el cliente y los servidores de los incidentes, y varios casos usan datos de los anteriores.
 4. Anota el resultado en la columna **Postman**.
 
 ## Categorías
@@ -21,28 +21,29 @@ Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan
 | Páginas | La lista dividida en páginas y la cabecera X-Total-Count | P24, P25, P26 |
 | Clientes | Registrar y listar clientes, sin nombres repetidos | P27, P28, P29, P30, P31, P32, P33 |
 | Servidores | Servidores de cada cliente, sin repetir nombre en el mismo | P34, P35, P36, P37, P38, P39, P40 |
+| Vínculo | Incidentes sobre servidores registrados | P41, P42, P43, P44 |
 
 ## Casos
 
-La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. P27 a P33 se ejecutaron en Postman el 2026-12-25, y P34 a P40 el mismo día.
+La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. Toda la colección (P01 a P44) se volvió a ejecutar en Postman el 2026-12-25, ya adaptada a `servidorId`.
 
 | Caso | Categoría | Descripción | Petición | Datos | Esperado | Verificado | Postman |
 |---|---|---|---|---|---|---|---|
-| P01 | Flujo principal | Crear un incidente | `POST /incidentes` | titulo=`Disco lleno`, servidor=`srv-a` | 201, estado ABIERTO, prioridad MEDIA, fechaCierre vacío | 201 | Verde |
+| P01 | Flujo principal | Crear un incidente | `POST /incidentes` | titulo=`Disco lleno`, servidorId=`srv-a` | 201, estado ABIERTO, prioridad MEDIA, fechaCierre vacío | 201 | Verde |
 | P02 | Flujo principal | Asignar responsable | `PUT /incidentes/{id}/asignar?responsable=Laura` | — | 200, estado ASIGNADO, responsable Laura | 200 | Verde |
-| P03 | Duplicados | Repetido con el original asignado | `POST /incidentes` | titulo=`Disco lleno`, servidor=`srv-a` | 409 | 409 | Verde |
-| P04 | Duplicados | Repetido con otras mayúsculas y espacios | `POST /incidentes` | titulo=`  DISCO LLENO `, servidor=`srv-a` | 409 | 409 | Verde |
-| P05 | Duplicados | Mismo título en otro servidor | `POST /incidentes` | titulo=`Disco lleno`, servidor=`srv-b` | 201 | 201 | Verde |
+| P03 | Duplicados | Repetido con el original asignado | `POST /incidentes` | titulo=`Disco lleno`, servidorId=`srv-a` | 409 | 409 | Verde |
+| P04 | Duplicados | Repetido con otras mayúsculas y espacios | `POST /incidentes` | titulo=`  DISCO LLENO `, servidorId=`srv-a` | 409 | 409 | Verde |
+| P05 | Duplicados | Mismo título en otro servidor | `POST /incidentes` | titulo=`Disco lleno`, servidorId=`srv-b` | 201 | 201 | Verde |
 | P06 | Flujo principal | Cerrar (guarda la fecha de cierre) | `PUT /incidentes/{id}/cerrar` | — | 200, estado CERRADO | 200 | Verde |
-| P07 | Duplicados | Repetido cuando el original está cerrado | `POST /incidentes` | titulo=`Disco lleno`, servidor=`srv-a` | 201 | 201 | Verde |
-| P08 | Prioridad automática | Título con 'caido' | `POST /incidentes` | titulo=`Servidor caido`, servidor=`srv-a` | 201, prioridad ALTA | 201 | Verde |
-| P09 | Prioridad automática | Título con 'CAÍDO' en mayúsculas | `POST /incidentes` | titulo=`Correo CAÍDO`, servidor=`srv-a` | 201, prioridad ALTA | 201 | Verde |
-| P10 | Prioridad automática | Título con 'memoria' | `POST /incidentes` | titulo=`Uso de memoria alto`, servidor=`srv-a` | 201, prioridad MEDIA | 201 | Verde |
-| P11 | Prioridad automática | Título sin palabras clave | `POST /incidentes` | titulo=`Certificado por vencer`, servidor=`srv-a` | 201, prioridad BAJA | 201 | Verde |
-| P12 | Seguridad de la entrada | El cliente intenta fijar id, estado y prioridad | `POST /incidentes` | titulo=`Intento de sobrescritura`, servidor=`srv-a`, id=`1`, estado=`CERRADO`, prioridad=`ALTA`, responsable=`x` | 201, estado ABIERTO, prioridad BAJA, responsable vacío | 201 | Verde |
+| P07 | Duplicados | Repetido cuando el original está cerrado | `POST /incidentes` | titulo=`Disco lleno`, servidorId=`srv-a` | 201 | 201 | Verde |
+| P08 | Prioridad automática | Título con 'caido' | `POST /incidentes` | titulo=`Servidor caido`, servidorId=`srv-a` | 201, prioridad ALTA | 201 | Verde |
+| P09 | Prioridad automática | Título con 'CAÍDO' en mayúsculas | `POST /incidentes` | titulo=`Correo CAÍDO`, servidorId=`srv-a` | 201, prioridad ALTA | 201 | Verde |
+| P10 | Prioridad automática | Título con 'memoria' | `POST /incidentes` | titulo=`Uso de memoria alto`, servidorId=`srv-a` | 201, prioridad MEDIA | 201 | Verde |
+| P11 | Prioridad automática | Título sin palabras clave | `POST /incidentes` | titulo=`Certificado por vencer`, servidorId=`srv-a` | 201, prioridad BAJA | 201 | Verde |
+| P12 | Seguridad de la entrada | El cliente intenta fijar id, estado y prioridad | `POST /incidentes` | titulo=`Intento de sobrescritura`, servidorId=`srv-a`, id=`1`, estado=`CERRADO`, prioridad=`ALTA`, responsable=`x` | 201, estado ABIERTO, prioridad BAJA, responsable vacío | 201 | Verde |
 | P13 | Filtro y búsqueda | Solo los abiertos | `GET /incidentes?estado=ABIERTO` | — | 200, estado ABIERTO | 200 | Verde |
 | P14 | Filtro y búsqueda | Estado que no existe | `GET /incidentes?estado=PERDIDO` | — | 400 | 400 | Verde |
-| P15 | Validaciones y errores | Título en blanco | `POST /incidentes` | titulo=` `, servidor=`srv-a` | 400 | 400 | Verde |
+| P15 | Validaciones y errores | Título en blanco | `POST /incidentes` | titulo=` `, servidorId=`srv-a` | 400 | 400 | Verde |
 | P16 | Validaciones y errores | Sin servidor | `POST /incidentes` | titulo=`Sin servidor` | 400 | 400 | Verde |
 | P17 | Validaciones y errores | Cerrar un incidente ya cerrado | `PUT /incidentes/{id}/cerrar` | — | 409, detail Ya está cerrado | 409 | Verde |
 | P18 | Validaciones y errores | Asignar un incidente cerrado | `PUT /incidentes/{id}/asignar?responsable=Laura` | — | 409 | 409 | Verde |
@@ -68,5 +69,9 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P38 | Servidores | Sin cliente | `POST /servidores` | sin clienteId | 400 | — | Verde |
 | P39 | Servidores | Cliente que no existe | `POST /servidores` | clienteId=`999999` | 400, detail El cliente no existe | — | Verde |
 | P40 | Servidores | Listar servidores con su cliente | `GET /servidores` | — | 200, los dos `srv-web` con su cliente | — | Verde |
+| P41 | Vínculo | Incidente en un servidor registrado | `POST /incidentes` | servidorId=el de P34 | 201, servidorId y nombre | — | Verde |
+| P42 | Vínculo | Mismo título en servidor homónimo | `POST /incidentes` | servidorId=el de P36 | 201 | — | Verde |
+| P43 | Vínculo | Servidor que no existe | `POST /incidentes` | servidorId=`999999` | 400, detail El servidor no existe | — | Verde |
+| P44 | Vínculo | Incidentes anteriores al vínculo | `GET /incidentes?tamano=100` | — | 200, los anteriores con servidorId vacío | — | Verde |
 
 A cada `servidor` y `nombre` de cliente o servidor la colección le agrega un número distinto en cada ejecución.
