@@ -5,7 +5,7 @@ Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan
 ## Cómo ejecutarlas
 1. Inicia la aplicación en IntelliJ (puerto 8080).
 2. En Postman: **Import** y elige `postman/monitor-incidentes.postman_collection.json`.
-3. Abre la colección y pulsa **Run**, sin cambiar el orden: P02 a P07, P28, P32 y P33 usan datos de casos anteriores.
+3. Abre la colección y pulsa **Run**, sin cambiar el orden: P02 a P07, P28, P32 a P36 y P40 usan datos de casos anteriores.
 4. Anota el resultado en la columna **Postman**.
 
 ## Categorías
@@ -20,10 +20,11 @@ Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan
 | Validaciones y errores | Las respuestas 400, 404 y 409 | P15, P16, P17, P18, P19, P23 |
 | Páginas | La lista dividida en páginas y la cabecera X-Total-Count | P24, P25, P26 |
 | Clientes | Registrar y listar clientes, sin nombres repetidos | P27, P28, P29, P30, P31, P32, P33 |
+| Servidores | Servidores de cada cliente, sin repetir nombre en el mismo | P34, P35, P36, P37, P38, P39, P40 |
 
 ## Casos
 
-La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. P27 a P33 se ejecutaron en Postman el 2026-12-25.
+La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. P27 a P33 se ejecutaron en Postman el 2026-12-25, y P34 a P40 el mismo día.
 
 | Caso | Categoría | Descripción | Petición | Datos | Esperado | Verificado | Postman |
 |---|---|---|---|---|---|---|---|
@@ -60,5 +61,12 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P31 | Clientes | Nombre de 101 caracteres | `POST /clientes` | nombre=101 letras | 400 | — | Verde |
 | P32 | Clientes | El cliente intenta fijar el id | `POST /clientes` | id del cliente de P27, nombre=`Abarrotes Prueba` | 201, id nuevo | — | Verde |
 | P33 | Clientes | Listar clientes por nombre | `GET /clientes` | — | 200, Abarrotes antes que Comercial | — | Verde |
+| P34 | Servidores | Crear un servidor | `POST /servidores` | nombre=`  srv-web  `, cliente de P27 | 201, nombre sin espacios y nombre del cliente | — | Verde |
+| P35 | Servidores | Repetido en el mismo cliente | `POST /servidores` | nombre=`SRV-WEB`, cliente de P27 | 409 | — | Verde |
+| P36 | Servidores | Mismo nombre en otro cliente | `POST /servidores` | nombre=`srv-web`, cliente de P32 | 201 | — | Verde |
+| P37 | Servidores | Nombre en blanco | `POST /servidores` | nombre=` ` | 400 | — | Verde |
+| P38 | Servidores | Sin cliente | `POST /servidores` | sin clienteId | 400 | — | Verde |
+| P39 | Servidores | Cliente que no existe | `POST /servidores` | clienteId=`999999` | 400, detail El cliente no existe | — | Verde |
+| P40 | Servidores | Listar servidores con su cliente | `GET /servidores` | — | 200, los dos `srv-web` con su cliente | — | Verde |
 
-A cada `servidor` y `nombre` de cliente la colección le agrega un número distinto en cada ejecución.
+A cada `servidor` y `nombre` de cliente o servidor la colección le agrega un número distinto en cada ejecución.

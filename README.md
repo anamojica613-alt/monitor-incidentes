@@ -33,6 +33,8 @@ Los datos se guardan en PostgreSQL y sobreviven a un reinicio. Las pruebas JUnit
 | `PUT /incidentes/{id}/cerrar` | Cierra el incidente |
 | `GET /clientes` | Lista todos los clientes, ordenados por nombre |
 | `POST /clientes` | Registra un cliente con `nombre` |
+| `GET /servidores` | Lista los servidores con el nombre de su cliente |
+| `POST /servidores` | Registra un servidor con `nombre` y `clienteId` |
 
 La lista de incidentes admite estos parámetros, que se pueden combinar:
 
@@ -51,15 +53,16 @@ La cabecera `X-Total-Count` indica el total de resultados.
 - Un incidente cerrado no se puede asignar ni volver a cerrar.
 - El servidor controla el id, el estado, la prioridad y las fechas.
 - **Clientes:** el nombre es obligatorio, de 100 caracteres como máximo, y se guarda sin espacios al inicio ni al final. No se repite aunque cambien las mayúsculas; un índice único en PostgreSQL lo garantiza.
+- **Servidores:** pertenecen a un cliente que debe existir. El nombre sigue las mismas reglas y no se repite dentro del mismo cliente; dos clientes sí pueden usar el mismo.
 
 ## Errores
 Usan el formato Problem Details, con `status` y `detail`.
 
 | Código | Cuándo |
 |---|---|
-| 400 | Datos o parámetros inválidos, o responsable en blanco |
+| 400 | Datos o parámetros inválidos, responsable en blanco o cliente inexistente al registrar un servidor |
 | 404 | El incidente no existe |
-| 409 | El incidente o el cliente está repetido, o el incidente ya está cerrado |
+| 409 | El incidente, el cliente o el servidor está repetido, o el incidente ya está cerrado |
 
 ## Pruebas
 - **JUnit:** en IntelliJ, clic derecho en `src/test/java` y "Run All Tests". Hay pruebas unitarias y de integración.
@@ -88,6 +91,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Hice yo, con pistas y revisión de la IA: las migraciones, la entidad, el repositorio, el servicio, el controlador, el DTO y sus pruebas JUnit; también ejecuté las pruebas en Postman.
 - Hizo la IA: la propuesta de OpenSpec, los casos de Postman y esta documentación.
 
+**Servidores**
+- Hice yo, con pistas y revisión de la IA: las migraciones, la relación con cliente, los DTO, el repositorio, el servicio, el controlador y sus pruebas JUnit; también ejecuté las pruebas en Postman.
+- Hizo la IA: la propuesta de OpenSpec, los casos de Postman y esta documentación.
+
 ## Qué aprendí
 - El puerto 8080 queda ocupado si ejecuto la aplicación dos veces.
 - El Maven del proyecto no era compatible con mi IntelliJ; usé el incluido (Bundled).
@@ -104,9 +111,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - H2 no admite un índice único parcial con `WHERE`; por eso esa migración vive en una carpeta aparte que solo usa PostgreSQL.
 - `saveAndFlush` obliga a enviar el INSERT dentro del propio método, así el error de duplicado se puede atrapar ahí mismo.
 - Dónde vive una migración no se decide por si lleva `where` o no, sino por lo que soporta el motor de base de datos: la `V4` está en `migration-postgresql` porque H2 no admite un índice sobre una expresión como `lower(nombre)`; la ausencia de `where` solo explica en qué se diferencia de la `V2`.
+- Problema N+1: sin `join fetch`, listar servidores haría una consulta aparte por cada cliente distinto para traer sus datos; con `join fetch` todo llega en una sola consulta, y por eso está así en `ServidorRepository`.
 
 ## Próximos pasos
-1. Servidores e historial de cambios.
+1. Vincular los incidentes con los servidores e historial de cambios.
 2. Usuarios, roles y seguridad (JWT).
 3. Tiempos de atención, avisos a Teams e informes.
 4. Tablero en Angular.

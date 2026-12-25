@@ -913,7 +913,8 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
-              "pm.test(\"id nuevo\", () => pm.expect(pm.response.json().id).to.not.eql(Number(pm.collectionVariables.get(\"idCliente\"))));"
+              "pm.test(\"id nuevo\", () => pm.expect(pm.response.json().id).to.not.eql(Number(pm.collectionVariables.get(\"idCliente\"))));",
+              "pm.collectionVariables.set(\"idCliente2\", pm.response.json().id);"
             ]
           }
         }
@@ -938,6 +939,232 @@
               "const primero = nombres.indexOf(\"Abarrotes Prueba \" + corrida);",
               "const segundo = nombres.indexOf(\"Comercial Andina \" + corrida);",
               "pm.test(\"Ordenados por nombre\", () => { pm.expect(primero).to.be.at.least(0); pm.expect(segundo).to.be.above(primero); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P34 Crear un servidor",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/servidores",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"  srv-web-{{corrida}}  \",\n  \"clienteId\": {{idCliente}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "const corrida = pm.collectionVariables.get(\"corrida\");",
+              "pm.test(\"nombre sin espacios\", () => pm.expect(pm.response.json().nombre).to.eql(\"srv-web-\" + corrida));",
+              "pm.test(\"nombre del cliente\", () => pm.expect(pm.response.json().clienteNombre).to.eql(\"Comercial Andina \" + corrida));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P35 Servidor repetido en el mismo cliente",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/servidores",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"SRV-WEB-{{corrida}}\",\n  \"clienteId\": {{idCliente}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"detail correcto\", () => pm.expect(pm.response.json().detail).to.eql(\"Ya existe un servidor con ese nombre para ese cliente\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P36 Mismo nombre en otro cliente",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/servidores",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"srv-web-{{corrida}}\",\n  \"clienteId\": {{idCliente2}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P37 Nombre de servidor en blanco",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/servidores",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \" \",\n  \"clienteId\": {{idCliente}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P38 Servidor sin cliente",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/servidores",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"srv-sin-cliente-{{corrida}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P39 Cliente que no existe",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/servidores",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"srv-x-{{corrida}}\",\n  \"clienteId\": 999999\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"detail correcto\", () => pm.expect(pm.response.json().detail).to.eql(\"El cliente no existe\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P40 Listar servidores con su cliente",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/servidores",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "const nombre = \"srv-web-\" + pm.collectionVariables.get(\"corrida\");",
+              "const mios = pm.response.json().filter(x => x.nombre === nombre);",
+              "pm.test(\"Uno por cada cliente\", () => pm.expect(mios).to.have.lengthOf(2));",
+              "pm.test(\"Con nombre de cliente\", () => mios.forEach(x => pm.expect(x.clienteNombre).to.be.a(\"string\")));"
             ]
           }
         }
