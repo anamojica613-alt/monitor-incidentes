@@ -5,7 +5,7 @@ Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan
 ## Cómo ejecutarlas
 1. Inicia la aplicación en IntelliJ (puerto 8080).
 2. En Postman: **Import** y elige `postman/monitor-incidentes.postman_collection.json`.
-3. Abre la colección y pulsa **Run**, sin cambiar el orden: P02 a P07 usan datos de casos anteriores.
+3. Abre la colección y pulsa **Run**, sin cambiar el orden: P02 a P07, P28, P32 y P33 usan datos de casos anteriores.
 4. Anota el resultado en la columna **Postman**.
 
 ## Categorías
@@ -19,10 +19,11 @@ Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan
 | Filtro y búsqueda | La lista filtrada por estado o por texto | P13, P14, P20, P21, P22 |
 | Validaciones y errores | Las respuestas 400, 404 y 409 | P15, P16, P17, P18, P19, P23 |
 | Páginas | La lista dividida en páginas y la cabecera X-Total-Count | P24, P25, P26 |
+| Clientes | Registrar y listar clientes, sin nombres repetidos | P27, P28, P29, P30, P31, P32, P33 |
 
 ## Casos
 
-La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script.
+La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. P27 a P33 se ejecutaron en Postman el 2026-12-25.
 
 | Caso | Categoría | Descripción | Petición | Datos | Esperado | Verificado | Postman |
 |---|---|---|---|---|---|---|---|
@@ -52,5 +53,12 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P24 | Páginas | Página de dos incidentes | `GET /incidentes?pagina=0&tamano=2` | — | 200, 2 elementos y X-Total-Count | 200 | Verde |
 | P25 | Páginas | Tamaño mayor de 100 | `GET /incidentes?tamano=101` | — | 400 | 400 | Verde |
 | P26 | Páginas | Página negativa | `GET /incidentes?pagina=-1` | — | 400 | 400 | Verde |
+| P27 | Clientes | Crear un cliente | `POST /clientes` | nombre=`  Comercial Andina  ` | 201, nombre sin espacios | — | Verde |
+| P28 | Clientes | Nombre repetido con otras mayúsculas | `POST /clientes` | nombre=`comercial andina` | 409, detail Ya existe un cliente con ese nombre | — | Verde |
+| P29 | Clientes | Nombre en blanco | `POST /clientes` | nombre=` ` | 400 | — | Verde |
+| P30 | Clientes | Sin nombre | `POST /clientes` | `{}` | 400 | — | Verde |
+| P31 | Clientes | Nombre de 101 caracteres | `POST /clientes` | nombre=101 letras | 400 | — | Verde |
+| P32 | Clientes | El cliente intenta fijar el id | `POST /clientes` | id del cliente de P27, nombre=`Abarrotes Prueba` | 201, id nuevo | — | Verde |
+| P33 | Clientes | Listar clientes por nombre | `GET /clientes` | — | 200, Abarrotes antes que Comercial | — | Verde |
 
-A cada `servidor` la colección le agrega un número distinto en cada ejecución.
+A cada `servidor` y `nombre` de cliente la colección le agrega un número distinto en cada ejecución.

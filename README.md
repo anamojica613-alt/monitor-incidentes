@@ -31,8 +31,10 @@ Los datos se guardan en PostgreSQL y sobreviven a un reinicio. Las pruebas JUnit
 | `POST /incidentes` | Crea un incidente con `titulo` y `servidor` |
 | `PUT /incidentes/{id}/asignar?responsable=nombre` | Asigna un responsable |
 | `PUT /incidentes/{id}/cerrar` | Cierra el incidente |
+| `GET /clientes` | Lista todos los clientes, ordenados por nombre |
+| `POST /clientes` | Registra un cliente con `nombre` |
 
-La lista admite estos parámetros, que se pueden combinar:
+La lista de incidentes admite estos parámetros, que se pueden combinar:
 
 | Parámetro | Ejemplo | Para qué sirve |
 |---|---|---|
@@ -48,6 +50,7 @@ La cabecera `X-Total-Count` indica el total de resultados.
 - **Fechas:** se guardan la de creación y la de cierre, en UTC.
 - Un incidente cerrado no se puede asignar ni volver a cerrar.
 - El servidor controla el id, el estado, la prioridad y las fechas.
+- **Clientes:** el nombre es obligatorio, de 100 caracteres como máximo, y se guarda sin espacios al inicio ni al final. No se repite aunque cambien las mayúsculas; un índice único en PostgreSQL lo garantiza.
 
 ## Errores
 Usan el formato Problem Details, con `status` y `detail`.
@@ -56,7 +59,7 @@ Usan el formato Problem Details, con `status` y `detail`.
 |---|---|
 | 400 | Datos o parámetros inválidos, o responsable en blanco |
 | 404 | El incidente no existe |
-| 409 | El incidente está repetido o ya está cerrado |
+| 409 | El incidente o el cliente está repetido, o el incidente ya está cerrado |
 
 ## Pruebas
 - **JUnit:** en IntelliJ, clic derecho en `src/test/java` y "Run All Tests". Hay pruebas unitarias y de integración.
@@ -81,6 +84,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Hice yo, con huecos y pistas de la IA: el Dockerfile, `.dockerignore` y `compose.yaml`.
 - Hizo la IA: la propuesta de OpenSpec, la instalación de WSL y Docker Desktop y la comprobación final.
 
+**Clientes**
+- Hice yo, con pistas y revisión de la IA: las migraciones, la entidad, el repositorio, el servicio, el controlador, el DTO y sus pruebas JUnit; también ejecuté las pruebas en Postman.
+- Hizo la IA: la propuesta de OpenSpec, los casos de Postman y esta documentación.
+
 ## Qué aprendí
 - El puerto 8080 queda ocupado si ejecuto la aplicación dos veces.
 - El Maven del proyecto no era compatible con mi IntelliJ; usé el incluido (Bundled).
@@ -96,9 +103,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Las credenciales van en variables de entorno, no en `application.properties`, porque ese archivo sí se sube al repositorio.
 - H2 no admite un índice único parcial con `WHERE`; por eso esa migración vive en una carpeta aparte que solo usa PostgreSQL.
 - `saveAndFlush` obliga a enviar el INSERT dentro del propio método, así el error de duplicado se puede atrapar ahí mismo.
+- Dónde vive una migración no se decide por si lleva `where` o no, sino por lo que soporta el motor de base de datos: la `V4` está en `migration-postgresql` porque H2 no admite un índice sobre una expresión como `lower(nombre)`; la ausencia de `where` solo explica en qué se diferencia de la `V2`.
 
 ## Próximos pasos
-1. Clientes, servidores e historial.
+1. Servidores e historial de cambios.
 2. Usuarios, roles y seguridad (JWT).
 3. Tiempos de atención, avisos a Teams e informes.
 4. Tablero en Angular.

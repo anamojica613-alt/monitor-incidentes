@@ -24,11 +24,14 @@ Terminada y subida a GitHub, en el paquete `com.anagabriel.monitorincidentes`:
 reglas de negocio en `IncidenteService`, DTO `NuevoIncidente`, filtro, búsqueda, páginas,
 errores con Problem Details, Swagger, pruebas JUnit, PostgreSQL con Flyway y Docker Compose.
 
+Después se agregó el registro y la lista de clientes (`ClienteService`, migraciones V3 y V4).
+Siguen, uno a la vez: servidores, vínculo del incidente con el servidor e historial.
+
 - Comportamiento actual: `openspec/specs/`.
 - Casos de Postman: `docs/pruebas-postman.md` y la carpeta `postman`. Cada regla nueva agrega su caso.
 
 ## Pendiente
-- Clientes, servidores, aplicaciones, responsables e historial de cambios.
+- Servidores, aplicaciones, responsables e historial de cambios.
 - Usuarios, roles y seguridad (JWT).
 - SLA, avisos a Teams e informes.
 - Tablero en Angular.
