@@ -1,5 +1,6 @@
 package com.anagabriel.monitorincidentes;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -40,7 +41,15 @@ public class IncidenteService {
         incidente.setServidor(servidor);
         incidente.setPrioridad(Prioridad.segunTitulo(titulo));
         incidente.setFechaCreacion(ahora());
-        return repositorio.save(incidente);
+        try {
+            // saveAndFlush obliga a enviar el INSERT ya, dentro de este try.
+            // Con solo save(), Spring lo manda al terminar el método, fuera de aquí.
+            return repositorio.saveAndFlush(incidente);
+        } catch (DataIntegrityViolationException e) {
+            // Dos peticiones a la vez pasaron el "exists" de arriba; el índice de la base
+            // es quien de verdad lo impide.
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un incidente sin cerrar igual");
+        }
     }
 
     public Incidente asignar(Long id, String responsable) {

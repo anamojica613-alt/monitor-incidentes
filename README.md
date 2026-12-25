@@ -3,14 +3,15 @@
 API REST para registrar, asignar y cerrar incidentes de servidores.
 Proyecto de portafolio con datos inventados.
 
-**Tecnologías:** Java 21, Spring Boot 4, Spring Data JPA, H2 (en memoria), Maven, JUnit, Swagger y OpenSpec.
+**Tecnologías:** Java 21, Spring Boot 4, Spring Data JPA, PostgreSQL, Flyway, H2 (en las pruebas), Maven, JUnit, Swagger y OpenSpec.
 
 ## Cómo ejecutarlo
-1. Abre el proyecto en IntelliJ IDEA.
-2. Ejecuta `MonitorincidentesApplication`.
-3. Abre la documentación interactiva: http://localhost:8080/swagger-ui.html
+1. Instala PostgreSQL y crea la base `monitor`.
+2. En IntelliJ, define las variables de entorno `DB_USER` y `DB_PASSWORD` en la configuración de ejecución (Run/Debug Configurations).
+3. Ejecuta `MonitorincidentesApplication`. Flyway crea las tablas automáticamente.
+4. Abre la documentación interactiva: http://localhost:8080/swagger-ui.html
 
-La base de datos está en memoria: los datos se borran al detener la aplicación.
+Los datos se guardan en PostgreSQL y sobreviven a un reinicio. Las pruebas JUnit siguen usando H2 en memoria.
 
 ## Rutas
 | Método y ruta | Qué hace |
@@ -32,7 +33,7 @@ La cabecera `X-Total-Count` indica el total de resultados.
 
 ## Reglas de negocio
 - **Prioridad automática** según el título: "caido" o "caído" es ALTA; "disco" o "memoria", MEDIA; el resto, BAJA.
-- **Sin duplicados:** no se puede repetir título y servidor mientras el anterior no esté cerrado. No importan las mayúsculas ni los espacios al inicio o final.
+- **Sin duplicados:** no se puede repetir título y servidor mientras el anterior no esté cerrado. No importan las mayúsculas ni los espacios al inicio o final. Además de la validación en el código, un índice único parcial en PostgreSQL lo impide aunque lleguen dos peticiones a la vez.
 - **Fechas:** se guardan la de creación y la de cierre, en UTC.
 - Un incidente cerrado no se puede asignar ni volver a cerrar.
 - El servidor controla el id, el estado, la prioridad y las fechas.
@@ -54,10 +55,16 @@ Usan el formato Problem Details, con `status` y `detail`.
 Los requisitos y las reglas se describen con [OpenSpec](openspec/): primero la propuesta y después el código.
 
 ## Cómo usé IA
-Desarrollé este proyecto con ayuda de Claude Code.
+Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto le pedía, para aprender más.
+
+**Reglas de negocio (fase 2)**
 - **Hizo la IA:** la prioridad, la capa de servicio, el DTO, los duplicados, las fechas, el filtro, la búsqueda, sus pruebas y la documentación de OpenSpec y Postman.
 - **Hice yo, con su guía:** la validación del responsable, el formato de errores, las páginas y Swagger, con sus pruebas.
 - **También me encargué de:** definir los requisitos, aprobar cada cambio y ejecutar las pruebas en Postman.
+
+**Persistencia con PostgreSQL (fase 3)**
+- La IA se limitó a revisar y planear.
+- Hice yo: instalar PostgreSQL, crear la base `monitor`, las variables de entorno `DB_USER`/`DB_PASSWORD`, la migración de Flyway, el índice único parcial y la verificación de persistencia.
 
 ## Qué aprendí
 - El puerto 8080 queda ocupado si ejecuto la aplicación dos veces.
@@ -70,9 +77,13 @@ Desarrollé este proyecto con ayuda de Claude Code.
 - `Instant` representa un momento exacto en UTC, sin depender de la zona horaria del equipo.
 - MockMvc prueba las rutas sin abrir un puerto.
 - Una dependencia que Spring Boot no administra necesita su versión en `pom.xml`.
+- Flyway versiona el esquema con migraciones numeradas; Hibernate deja de crear tablas y solo valida (`ddl-auto=validate`).
+- Las credenciales van en variables de entorno, no en `application.properties`, porque ese archivo sí se sube al repositorio.
+- H2 no admite un índice único parcial con `WHERE`; por eso esa migración vive en una carpeta aparte que solo usa PostgreSQL.
+- `saveAndFlush` obliga a enviar el INSERT dentro del propio método, así el error de duplicado se puede atrapar ahí mismo.
 
 ## Próximos pasos
-1. PostgreSQL, clientes, servidores e historial.
+1. Clientes, servidores e historial.
 2. Usuarios, roles y seguridad (JWT).
 3. Tiempos de atención, avisos a Teams e informes.
 4. Tablero en Angular.
