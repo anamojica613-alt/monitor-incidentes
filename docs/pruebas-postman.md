@@ -23,10 +23,11 @@ Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan
 | Servidores | Servidores de cada cliente, sin repetir nombre en el mismo | P34, P35, P36, P37, P38, P39, P40 |
 | Vínculo | Incidentes sobre servidores registrados | P41, P42, P43, P44 |
 | Historial | Registro de cada cambio de un incidente | P45, P46, P47, P48, P49, P50, P51 |
+| Usuarios | Registrar y listar usuarios sin exponer contraseñas | P52, P53, P54, P55, P56, P57, P58, P59 |
 
 ## Casos
 
-La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. Toda la colección (P01 a P51) se volvió a ejecutar en Postman el 2026-12-25, con la `V9` aplicada y los casos de historial (P45 a P51) incluidos. También se confirmó que un incidente anterior a esta migración devuelve un historial vacío (`[]`).
+La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. Toda la colección (P01 a P59, 62 peticiones contando la preparación) se volvió a ejecutar en Postman el 2026-12-25, con la `V9` y la `V10` aplicadas. Se incluyen los casos de historial (P45 a P51) y los de usuarios (P52 a P59), que crean el primer registro real en la tabla `usuario` de PostgreSQL. También se confirmó que un incidente anterior a esta migración devuelve un historial vacío (`[]`).
 
 | Caso | Categoría | Descripción | Petición | Datos | Esperado | Verificado | Postman |
 |---|---|---|---|---|---|---|---|
@@ -81,5 +82,13 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P49 | Historial | Cierre repetido | `PUT /incidentes/{id}/cerrar` | — | 409 | — | Verde |
 | P50 | Historial | Consultar el historial | `GET /incidentes/{id}/historial` | — | 200, CREADO, ASIGNADO, ASIGNADO, CERRADO | — | Verde |
 | P51 | Historial | Historial de un incidente que no existe | `GET /incidentes/999999/historial` | — | 404 | — | Verde |
+| P52 | Usuarios | Crear un usuario | `POST /usuarios` | nombreUsuario=`  Laura  `, rol=`TECNICO` | 201, nombre `laura`, sin contraseña ni hash | — | Verde |
+| P53 | Usuarios | Usuario repetido con otras mayúsculas | `POST /usuarios` | nombreUsuario=`LAURA` | 409 | — | Verde |
+| P54 | Usuarios | Contraseña de 7 caracteres | `POST /usuarios` | contrasena de 7 caracteres | 400 | — | Verde |
+| P55 | Usuarios | Contraseña de 74 bytes | `POST /usuarios` | contrasena de 37 letras `ñ` | 400 | — | Verde |
+| P56 | Usuarios | Rol que no existe | `POST /usuarios` | rol=`SUPERUSUARIO` | 400 | — | Verde |
+| P57 | Usuarios | Usuario sin rol | `POST /usuarios` | sin rol | 400 | — | Verde |
+| P58 | Usuarios | Nombre de usuario en blanco | `POST /usuarios` | nombreUsuario en blanco | 400 | — | Verde |
+| P59 | Usuarios | Listar usuarios sin contraseñas | `GET /usuarios` | — | 200, ordenados por nombre, sin contraseña ni hash | — | Verde |
 
-A cada `servidor` y `nombre` de cliente o servidor la colección le agrega un número distinto en cada ejecución.
+A cada `servidor` y `nombre` de cliente, servidor o usuario la colección le agrega un número distinto en cada ejecución.

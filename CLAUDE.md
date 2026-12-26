@@ -28,13 +28,15 @@ Después se agregó el registro y la lista de clientes (`ClienteService`, migrac
 y de sus servidores (`ServidorService`, migraciones V5 y V6).
 Cada incidente nuevo apunta a un servidor registrado (`servidorId`, migraciones V7 y V8).
 Cada cambio queda en el historial (`GET /incidentes/{id}/historial`, migración V9).
+Se pueden registrar y listar usuarios con rol y contraseña en hash BCrypt (`/usuarios`, migración V10).
+Todavía no hay inicio de sesión ni rutas protegidas.
 
 - Comportamiento actual: `openspec/specs/`.
 - Casos de Postman: `docs/pruebas-postman.md` y la carpeta `postman`. Cada regla nueva agrega su caso.
 
 ## Pendiente
 - Aplicaciones y responsables.
-- Usuarios, roles y seguridad (JWT).
+- Seguridad (JWT), un cambio a la vez: `iniciar-sesion-jwt`, `permisos-por-rol` y `autor-en-historial`.
 - SLA, avisos a Teams e informes.
 - Tablero en Angular.
 - Publicación en un servidor.

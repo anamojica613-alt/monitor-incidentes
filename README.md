@@ -3,7 +3,7 @@
 API REST para registrar, asignar y cerrar incidentes de servidores.
 Proyecto de portafolio con datos inventados.
 
-**Tecnologías:** Java 21, Spring Boot 4, Spring Data JPA, PostgreSQL, Flyway, H2 (en las pruebas), Maven, JUnit, Swagger y OpenSpec.
+**Tecnologías:** Java 21, Spring Boot 4, Spring Data JPA, PostgreSQL, Flyway, H2 (en las pruebas), BCrypt (Spring Security Crypto), Maven, JUnit, Swagger y OpenSpec.
 
 ## Versión 1.0
 Registrar, asignar y cerrar incidentes, con prioridad automática, control de duplicados, filtro, búsqueda, páginas, PostgreSQL con Flyway, Swagger, pruebas y Docker. Lo que queda para después está en "Próximos pasos".
@@ -36,6 +36,8 @@ Los datos se guardan en PostgreSQL y sobreviven a un reinicio. Las pruebas JUnit
 | `POST /clientes` | Registra un cliente con `nombre` |
 | `GET /servidores` | Lista los servidores con el nombre de su cliente |
 | `POST /servidores` | Registra un servidor con `nombre` y `clienteId` |
+| `GET /usuarios` | Lista los usuarios con su rol, ordenados por nombre de usuario |
+| `POST /usuarios` | Registra un usuario con `nombreUsuario`, `contrasena` y `rol` |
 
 La lista de incidentes admite estos parámetros, que se pueden combinar:
 
@@ -57,6 +59,10 @@ La cabecera `X-Total-Count` indica el total de resultados.
 - **Servidores:** pertenecen a un cliente que debe existir. El nombre sigue las mismas reglas y no se repite dentro del mismo cliente; dos clientes sí pueden usar el mismo.
 - **Incidentes y servidores:** un incidente nuevo necesita un servidor registrado. Los anteriores a esta regla se conservan con el nombre del servidor y sin `servidorId`.
 - **Historial:** se guarda un registro cada vez que un incidente se crea, se asigna o se cierra, en la misma transacción que el cambio. Los incidentes anteriores a esta regla empiezan sin registros.
+- **Usuarios:** el nombre de usuario tiene 50 caracteres como máximo, se guarda en minúsculas y sin espacios al inicio ni al final, y no se repite. El rol es `ADMINISTRADOR`, `TECNICO` o `CONSULTA`.
+- **Contraseñas:** de 8 caracteres como mínimo y 72 bytes como máximo. Solo se guarda su hash BCrypt y ninguna respuesta las incluye.
+
+> Todavía no hay inicio de sesión ni rutas protegidas: cualquiera que llegue a la API puede usarla, incluido `POST /usuarios`.
 
 ## Errores
 Usan el formato Problem Details, con `status` y `detail`.
@@ -65,7 +71,7 @@ Usan el formato Problem Details, con `status` y `detail`.
 |---|---|
 | 400 | Datos o parámetros inválidos, responsable en blanco o cliente o servidor inexistente al registrar |
 | 404 | El incidente no existe |
-| 409 | El incidente, el cliente o el servidor está repetido, o el incidente ya está cerrado |
+| 409 | El incidente, el cliente, el servidor o el usuario está repetido, o el incidente ya está cerrado |
 
 ## Pruebas
 - **JUnit:** en IntelliJ, clic derecho en `src/test/java` y "Run All Tests". Hay pruebas unitarias y de integración.
@@ -106,6 +112,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Hice yo, con pistas y revisión de la IA: la migración, el enum, la entidad, el repositorio, el DTO, los cambios del servicio y el controlador, y las pruebas JUnit; también ejecuté a mano las peticiones en Postman.
 - Hizo la IA: la propuesta de OpenSpec, los casos de Postman y esta documentación.
 
+**Usuarios**
+- Hice yo, con pistas y revisión de la IA: la dependencia, la migración, el enum, la entidad, el repositorio, los DTO, la configuración del codificador, el servicio, el controlador y sus pruebas JUnit; también ejecuté las pruebas en Postman.
+- Hizo la IA: la propuesta de OpenSpec, los casos de Postman, la revisión del archivo de pruebas y esta documentación.
+
 ## Qué aprendí
 - El puerto 8080 queda ocupado si ejecuto la aplicación dos veces.
 - El Maven del proyecto no era compatible con mi IntelliJ; usé el incluido (Bundled).
@@ -125,9 +135,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Problema N+1: sin `join fetch`, listar servidores haría una consulta aparte por cada cliente distinto para traer sus datos; con `join fetch` todo llega en una sola consulta, y por eso está así en `ServidorRepository`.
 - Cuando el DTO de entrada deja de aceptar un string y pasa a pedir el id de otra entidad, el "duplicado" ya no se compara por texto sino por ese id navegando la relación (`servidorRegistrado.id` en el nombre del método); ahí conviene mover también la unicidad, en vez de dejarla atada al nombre.
 - El historial no es una tabla más: es una bitácora que depende de que la escritura real haya ocurrido primero (por eso `CREADO` va después del `try`). Verificarlo con una migración nueva son dos pruebas distintas: que lo nuevo se registre bien y que lo anterior no se rompa (de ahí el `[]` del incidente antiguo).
+- Un hash como BCrypt no se puede "destraducir" a la contraseña original, ni siquiera con acceso directo a la base de datos. Quien robe la tabla `usuario` no se lleva contraseñas reales: solo puede intentar adivinarlas una por una, y BCrypt es lento a propósito para frenar esos intentos.
 
 ## Próximos pasos
-1. Usuarios, roles y seguridad (JWT).
+1. Seguridad: inicio de sesión con JWT, permisos por rol y autor de cada cambio en el historial.
 2. Tiempos de atención, avisos a Teams e informes.
 3. Tablero en Angular.
 4. Publicación en un servidor.

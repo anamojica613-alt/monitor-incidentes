@@ -1548,6 +1548,225 @@
           }
         }
       ]
+    },
+    {
+      "name": "P52 Crear un usuario",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"  Laura{{corrida}}  \", \"contrasena\": \"clave1234\", \"rol\": \"TECNICO\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Nombre normalizado y rol\", () => { const u = pm.response.json(); pm.expect(u.nombreUsuario).to.eql(\"laura\" + pm.collectionVariables.get(\"corrida\")); pm.expect(u.rol).to.eql(\"TECNICO\"); });",
+              "pm.test(\"Sin contraseña ni hash\", () => pm.expect(pm.response.text()).to.not.include(\"contrasena\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P53 Usuario repetido con otras mayúsculas",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"LAURA{{corrida}}\", \"contrasena\": \"clave1234\", \"rol\": \"TECNICO\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P54 Contraseña de 7 caracteres",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"corta{{corrida}}\", \"contrasena\": \"clave12\", \"rol\": \"TECNICO\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P55 Contraseña de 74 bytes",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"enie{{corrida}}\", \"contrasena\": \"ñññññññññññññññññññññññññññññññññññññ\", \"rol\": \"TECNICO\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P56 Rol que no existe",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"rol{{corrida}}\", \"contrasena\": \"clave1234\", \"rol\": \"SUPERUSUARIO\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P57 Usuario sin rol",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"sinrol{{corrida}}\", \"contrasena\": \"clave1234\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P58 Nombre de usuario en blanco",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"   \", \"contrasena\": \"clave1234\", \"rol\": \"TECNICO\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P59 Listar usuarios sin contraseñas",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/usuarios",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Ordenados e incluye el creado\", () => { const n = pm.response.json().map(u => u.nombreUsuario); pm.expect(n).to.include(\"laura\" + pm.collectionVariables.get(\"corrida\")); pm.expect(n).to.eql([...n].sort()); });",
+              "pm.test(\"Sin contraseña ni hash\", () => pm.expect(pm.response.text()).to.not.include(\"contrasena\"));"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
