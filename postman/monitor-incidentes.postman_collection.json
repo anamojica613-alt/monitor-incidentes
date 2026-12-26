@@ -23,6 +23,22 @@
     {
       "key": "token",
       "value": ""
+    },
+    {
+      "key": "clavePrueba",
+      "value": ""
+    },
+    {
+      "key": "tokenTecnico",
+      "value": ""
+    },
+    {
+      "key": "tokenConsulta",
+      "value": ""
+    },
+    {
+      "key": "idRol",
+      "value": ""
     }
   ],
   "event": [
@@ -2035,6 +2051,461 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"Código 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P68 Crear un técnico",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"tec{{corrida}}\", \"contrasena\": \"{{clavePrueba}}\", \"rol\": \"TECNICO\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"clavePrueba\", \"p\" + Date.now() + Math.random().toString(36).slice(2, 10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P69 Crear un usuario de consulta",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"con{{corrida}}\", \"contrasena\": \"{{clavePrueba}}\", \"rol\": \"CONSULTA\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P70 Iniciar sesión como técnico",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"tec{{corrida}}\", \"contrasena\": \"{{clavePrueba}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"tokenTecnico\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P71 Iniciar sesión como consulta",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"con{{corrida}}\", \"contrasena\": \"{{clavePrueba}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"tokenConsulta\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P72 Consulta ve los incidentes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenConsulta}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P73 Consulta no crea incidentes",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"titulo\": \"Intento {{corrida}}\", \"servidorId\": {{idSrvA}}}"
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenConsulta}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Problem Details\", () => pm.expect(pm.response.json().detail).to.eql(\"No tiene permiso para esta acción\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P74 Técnico crea un incidente",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"titulo\": \"Revisión de rol {{corrida}}\", \"servidorId\": {{idSrvA}}}"
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenTecnico}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"idRol\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P75 Técnico asigna",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/incidentes/{{idRol}}/asignar?responsable=Laura",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenTecnico}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P76 Consulta no cierra",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/incidentes/{{idRol}}/cerrar",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenConsulta}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Problem Details\", () => pm.expect(pm.response.json().detail).to.eql(\"No tiene permiso para esta acción\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P77 Técnico cierra",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/incidentes/{{idRol}}/cerrar",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenTecnico}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P78 Consulta ve el historial",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes/{{idRol}}/historial",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenConsulta}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P79 Técnico no registra clientes",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/clientes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Cliente rol {{corrida}}\"}"
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenTecnico}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Problem Details\", () => pm.expect(pm.response.json().detail).to.eql(\"No tiene permiso para esta acción\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P80 Técnico no registra servidores",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/servidores",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"srv-rol-{{corrida}}\", \"clienteId\": {{idClienteInc}}}"
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenTecnico}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Problem Details\", () => pm.expect(pm.response.json().detail).to.eql(\"No tiene permiso para esta acción\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P81 Técnico no ve los usuarios",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenTecnico}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Problem Details\", () => pm.expect(pm.response.json().detail).to.eql(\"No tiene permiso para esta acción\"));"
             ]
           }
         }

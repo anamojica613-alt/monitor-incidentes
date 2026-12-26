@@ -29,14 +29,14 @@ y de sus servidores (`ServidorService`, migraciones V5 y V6).
 Cada incidente nuevo apunta a un servidor registrado (`servidorId`, migraciones V7 y V8).
 Cada cambio queda en el historial (`GET /incidentes/{id}/historial`, migración V9).
 Se pueden registrar y listar usuarios con rol y contraseña en hash BCrypt (`/usuarios`, migración V10).
-`POST /auth/login` entrega un JWT y las demás rutas lo exigen; todavía no hay permisos por rol.
+`POST /auth/login` entrega un JWT y las demás rutas lo exigen; cada rol (`ADMINISTRADOR`, `TECNICO`, `CONSULTA`) tiene sus permisos.
 
 - Comportamiento actual: `openspec/specs/`.
 - Casos de Postman: `docs/pruebas-postman.md` y la carpeta `postman`. Cada regla nueva agrega su caso.
 
 ## Pendiente
 - Aplicaciones y responsables.
-- Seguridad (JWT), un cambio a la vez: `permisos-por-rol` y `autor-en-historial`.
+- Seguridad (JWT), un cambio a la vez: `autor-en-historial`.
 - SLA, avisos a Teams e informes.
 - Tablero en Angular.
 - Publicación en un servidor.

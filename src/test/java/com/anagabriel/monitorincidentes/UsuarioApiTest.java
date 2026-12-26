@@ -21,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 // Prueba de integración: arranca Spring y H2, y llama a las rutas sin abrir un puerto.
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(roles = "ADMINISTRADOR")
 class UsuarioApiTest {
 
     @Autowired

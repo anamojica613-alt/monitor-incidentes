@@ -4,7 +4,7 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.Customizer;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -14,6 +14,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -52,22 +54,51 @@ public class SeguridadConfig {
                 .build();
     }
 
+    // El claim "rol" (un solo valor, p. ej. "TECNICO") pasa a ser la autoridad
+    // "ROLE_TECNICO", que es lo que entienden hasRole/hasAnyRole más abajo.
     @Bean
-    public SecurityFilterChain filtroSeguridad(HttpSecurity http, JsonMapper jsonMapper) throws Exception {
+    public JwtAuthenticationConverter convertidorAutenticacion() {
+        JwtGrantedAuthoritiesConverter autoridades = new JwtGrantedAuthoritiesConverter();
+        autoridades.setAuthorityPrefix("ROLE_");
+        autoridades.setAuthoritiesClaimName("rol");
+        JwtAuthenticationConverter convertidor = new JwtAuthenticationConverter();
+        convertidor.setJwtGrantedAuthoritiesConverter(autoridades);
+        return convertidor;
+    }
+
+    @Bean
+    public SecurityFilterChain filtroSeguridad(HttpSecurity http, JsonMapper jsonMapper,
+                                                JwtAuthenticationConverter convertidorAutenticacion) throws Exception {
         EntradaSinSesion entrada = new EntradaSinSesion(jsonMapper);
+        EntradaSinPermiso sinPermiso = new EntradaSinPermiso(jsonMapper);
         http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(peticiones -> peticiones
                         .requestMatchers("/auth/login", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**")
                         .permitAll()
-                        .anyRequest().authenticated())
+                        // Ver incidentes, historial, clientes y servidores: los tres roles.
+                        .requestMatchers(HttpMethod.GET, "/incidentes/**", "/clientes", "/servidores")
+                        .hasAnyRole("ADMINISTRADOR", "TECNICO", "CONSULTA")
+                        // Crear, asignar y cerrar incidentes: ADMINISTRADOR y TECNICO.
+                        .requestMatchers(HttpMethod.POST, "/incidentes")
+                        .hasAnyRole("ADMINISTRADOR", "TECNICO")
+                        .requestMatchers(HttpMethod.PUT, "/incidentes/**")
+                        .hasAnyRole("ADMINISTRADOR", "TECNICO")
+                        // Lo que no esté arriba (registrar clientes/servidores, usuarios)
+                        // queda solo para ADMINISTRADOR, para que una ruta nueva no nazca abierta.
+                        .anyRequest().hasRole("ADMINISTRADOR"))
                 // sin token: lo atrapa exceptionHandling; con un token que no pasa la
-                // validación: lo atrapa oauth2ResourceServer. Los dos usan la misma entrada.
-                .exceptionHandling(manejo -> manejo.authenticationEntryPoint(entrada))
+                // validación, o con sesión pero sin el rol que hace falta: lo atrapa
+                // oauth2ResourceServer. Los dos se registran en ambos lados para que
+                // el formato de la respuesta sea el mismo en cualquier camino.
+                .exceptionHandling(manejo -> manejo
+                        .authenticationEntryPoint(entrada)
+                        .accessDeniedHandler(sinPermiso))
                 .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(Customizer.withDefaults())
-                        .authenticationEntryPoint(entrada));
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(convertidorAutenticacion))
+                        .authenticationEntryPoint(entrada)
+                        .accessDeniedHandler(sinPermiso));
         return http.build();
     }
 }

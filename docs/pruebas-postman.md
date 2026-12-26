@@ -26,10 +26,11 @@ Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan
 | Historial | Registro de cada cambio de un incidente | P45, P46, P47, P48, P49, P50, P51 |
 | Usuarios | Registrar y listar usuarios sin exponer contraseñas | P52, P53, P54, P55, P56, P57, P58, P59 |
 | Autenticación | Inicio de sesión, token y rutas protegidas | P60, P61, P62, P63, P64, P65, P66, P67 |
+| Permisos | Qué puede hacer cada rol | P68, P69, P70, P71, P72, P73, P74, P75, P76, P77, P78, P79, P80, P81 |
 
 ## Casos
 
-La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. Toda la colección (P01 a P59, 62 peticiones contando la preparación) se volvió a ejecutar en Postman el 2026-12-25, con la `V9` y la `V10` aplicadas. Se incluyen los casos de historial (P45 a P51) y los de usuarios (P52 a P59), que crean el primer registro real en la tabla `usuario` de PostgreSQL. El 2026-12-26, ya con el inicio de sesión, se volvió a ejecutar en Postman, incluidos S00 y los casos de autenticación (P60 a P67). También se confirmó que un incidente anterior a esta migración devuelve un historial vacío (`[]`).
+La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. Toda la colección (P01 a P59, 62 peticiones contando la preparación) se volvió a ejecutar en Postman el 2026-12-25, con la `V9` y la `V10` aplicadas. Se incluyen los casos de historial (P45 a P51) y los de usuarios (P52 a P59), que crean el primer registro real en la tabla `usuario` de PostgreSQL. El 2026-12-26, ya con el inicio de sesión, se volvió a ejecutar en Postman, incluidos S00 y los casos de autenticación (P60 a P67). Los casos de permisos (P68 a P81) se ejecutaron el 2026-12-26 con toda la colección, en verde. También se confirmó que un incidente anterior a esta migración devuelve un historial vacío (`[]`).
 
 | Caso | Categoría | Descripción | Petición | Datos | Esperado | Verificado | Postman |
 |---|---|---|---|---|---|---|---|
@@ -100,5 +101,19 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P65 | Autenticación | Token inventado | `GET /incidentes` | token falso | 401 | — | Verde |
 | P66 | Autenticación | Crear un usuario sin token | `POST /usuarios` | sin token | 401, no lo crea | — | Verde |
 | P67 | Autenticación | Documentación sin token | `GET /v3/api-docs` | sin token | 200 | — | Verde |
+| P68 | Permisos | Crear un técnico | `POST /usuarios` | rol=`TECNICO` | 201 | — | Verde |
+| P69 | Permisos | Crear un usuario de consulta | `POST /usuarios` | rol=`CONSULTA` | 201 | — | Verde |
+| P70 | Permisos | Iniciar sesión como técnico | `POST /auth/login` | usuario de P68 | 200 | — | Verde |
+| P71 | Permisos | Iniciar sesión como consulta | `POST /auth/login` | usuario de P69 | 200 | — | Verde |
+| P72 | Permisos | Consulta ve los incidentes | `GET /incidentes` | — | 200 | — | Verde |
+| P73 | Permisos | Consulta no crea incidentes | `POST /incidentes` | — | 403 | — | Verde |
+| P74 | Permisos | Técnico crea un incidente | `POST /incidentes` | — | 201 | — | Verde |
+| P75 | Permisos | Técnico asigna | `PUT /incidentes/{{idRol}}/asignar?responsable=Laura` | — | 200 | — | Verde |
+| P76 | Permisos | Consulta no cierra | `PUT /incidentes/{{idRol}}/cerrar` | — | 403 | — | Verde |
+| P77 | Permisos | Técnico cierra | `PUT /incidentes/{{idRol}}/cerrar` | — | 200 | — | Verde |
+| P78 | Permisos | Consulta ve el historial | `GET /incidentes/{{idRol}}/historial` | — | 200 | — | Verde |
+| P79 | Permisos | Técnico no registra clientes | `POST /clientes` | — | 403 | — | Verde |
+| P80 | Permisos | Técnico no registra servidores | `POST /servidores` | — | 403 | — | Verde |
+| P81 | Permisos | Técnico no ve los usuarios | `GET /usuarios` | — | 403 | — | Verde |
 
 A cada `servidor` y `nombre` de cliente, servidor o usuario la colección le agrega un número distinto en cada ejecución.

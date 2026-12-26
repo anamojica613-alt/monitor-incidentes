@@ -66,7 +66,7 @@ La cabecera `X-Total-Count` indica el total de resultados.
 - **Inicio de sesión:** `POST /auth/login` devuelve un token JWT que vence en 1 hora. Las demás rutas, salvo la documentación, lo exigen en la cabecera `Authorization: Bearer <token>`.
 - **Primer administrador:** si no hay ninguno, al arrancar se crea `admin` con la contraseña de `ADMIN_PASSWORD`.
 
-> Todavía no hay permisos por rol: cualquier usuario con sesión puede hacer todo.
+- **Permisos por rol:** todos ven incidentes, historial, clientes y servidores; `ADMINISTRADOR` y `TECNICO` crean, asignan y cierran incidentes; solo `ADMINISTRADOR` registra clientes y servidores y usa `/usuarios`.
 
 ## Errores
 Usan el formato Problem Details, con `status` y `detail`.
@@ -75,6 +75,7 @@ Usan el formato Problem Details, con `status` y `detail`.
 |---|---|
 | 400 | Datos o parámetros inválidos, responsable en blanco o cliente o servidor inexistente al registrar |
 | 401 | Falta el token, no es válido o venció; o el usuario o la contraseña no son correctos |
+| 403 | El rol no permite la acción |
 | 404 | El incidente no existe |
 | 409 | El incidente, el cliente, el servidor o el usuario está repetido, o el incidente ya está cerrado |
 
@@ -125,6 +126,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Hice yo, con pistas y revisión de la IA: las dependencias y variables, el primer administrador, la firma del token, el login, las rutas protegidas y sus pruebas JUnit; también ejecuté las pruebas en Postman.
 - Hizo la IA: la propuesta de OpenSpec, la colección y los casos de Postman y esta documentación.
 
+**Permisos por rol**
+- Hice yo, con pistas y revisión de la IA: las reglas por ruta, el convertidor del rol, la respuesta 403 y las pruebas JUnit; también ejecuté las pruebas en Postman.
+- Hizo la IA: la propuesta de OpenSpec, los casos de Postman y esta documentación.
+
 ## Qué aprendí
 - El puerto 8080 queda ocupado si ejecuto la aplicación dos veces.
 - El Maven del proyecto no era compatible con mi IntelliJ; usé el incluido (Bundled).
@@ -146,9 +151,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - El historial no es una tabla más: es una bitácora que depende de que la escritura real haya ocurrido primero (por eso `CREADO` va después del `try`). Verificarlo con una migración nueva son dos pruebas distintas: que lo nuevo se registre bien y que lo anterior no se rompa (de ahí el `[]` del incidente antiguo).
 - Un hash como BCrypt no se puede "destraducir" a la contraseña original, ni siquiera con acceso directo a la base de datos. Quien robe la tabla `usuario` no se lleva contraseñas reales: solo puede intentar adivinarlas una por una, y BCrypt es lento a propósito para frenar esos intentos.
 - Un JWT no es secreto: su contenido se puede leer solo con decodificar Base64, sin ninguna clave. Lo que protege al token no es que esté oculto, sino su firma: solo el servidor conoce `JWT_SECRET`, así que nadie puede fabricar un token válido ni alterar uno existente sin que la firma deje de coincidir. Por eso el login responde con el mismo mensaje y el mismo 401 tanto si el usuario no existe como si la contraseña está mal: si fueran distintos, alguien podría usar el login para adivinar, uno por uno, qué nombres de usuario existen.
+- La diferencia entre 401 y 403: el 401 es cuando el servidor todavía no sabe quién soy (no mandé token, o el token es inválido o ya expiró); el 403 es cuando el servidor ya sabe perfectamente quién soy, pero mi rol no tiene permiso para esa acción puntual. Por eso CONSULTA recibe 403 al intentar crear un incidente: el token es válido y la autenticación pasó sin problema, solo que ese rol no alcanza para esa ruta.
 
 ## Próximos pasos
-1. Seguridad: permisos por rol y autor de cada cambio en el historial.
+1. Autor de cada cambio en el historial.
 2. Tiempos de atención, avisos a Teams e informes.
 3. Tablero en Angular.
 4. Publicación en un servidor.
