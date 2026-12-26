@@ -15,6 +15,14 @@
     {
       "key": "idDisco",
       "value": ""
+    },
+    {
+      "key": "adminClave",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
     }
   ],
   "event": [
@@ -32,6 +40,38 @@
     }
   ],
   "item": [
+    {
+      "name": "S00 Iniciar sesión como admin",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"admin\", \"contrasena\": \"{{adminClave}}\"}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
     {
       "name": "S01 Preparar cliente",
       "request": {
@@ -1767,6 +1807,248 @@
           }
         }
       ]
+    },
+    {
+      "name": "P60 Iniciar sesión con mayúsculas y espacios",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"  ADMIN  \", \"contrasena\": \"{{adminClave}}\"}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Entrega un token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P61 Contraseña incorrecta",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"admin\", \"contrasena\": \"incorrecta123\"}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Mensaje genérico\", () => pm.expect(pm.response.json().detail).to.eql(\"Usuario o contraseña incorrectos\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P62 Usuario que no existe",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"nadie\", \"contrasena\": \"incorrecta123\"}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Mensaje genérico\", () => pm.expect(pm.response.json().detail).to.eql(\"Usuario o contraseña incorrectos\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P63 Iniciar sesión con datos en blanco",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \" \", \"contrasena\": \" \"}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P64 Ruta protegida sin token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Problem Details\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P65 Token inventado",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "esto-no-es-un-token",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P66 Crear un usuario sin token",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"intruso{{corrida}}\", \"contrasena\": \"clave1234\", \"rol\": \"ADMINISTRADOR\"}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P67 Documentación sin token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v3/api-docs",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }

@@ -19,6 +19,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/monitor
       DB_USER: postgres
       DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
     depends_on:
       db:
         condition: service_healthy

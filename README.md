@@ -3,14 +3,14 @@
 API REST para registrar, asignar y cerrar incidentes de servidores.
 Proyecto de portafolio con datos inventados.
 
-**Tecnologías:** Java 21, Spring Boot 4, Spring Data JPA, PostgreSQL, Flyway, H2 (en las pruebas), BCrypt (Spring Security Crypto), Maven, JUnit, Swagger y OpenSpec.
+**Tecnologías:** Java 21, Spring Boot 4, Spring Data JPA, PostgreSQL, Flyway, H2 (en las pruebas), BCrypt, Spring Security con JWT, Maven, JUnit, Swagger y OpenSpec.
 
 ## Versión 1.0
 Registrar, asignar y cerrar incidentes, con prioridad automática, control de duplicados, filtro, búsqueda, páginas, PostgreSQL con Flyway, Swagger, pruebas y Docker. Lo que queda para después está en "Próximos pasos".
 
 ## Ejecutar con Docker
 1. Instala Docker Desktop.
-2. Crea un archivo `.env` en la raíz con `DB_PASSWORD=` y una contraseña.
+2. Crea un archivo `.env` en la raíz con `DB_PASSWORD=`, `JWT_SECRET=` (una clave al azar de 32 bytes o más) y `ADMIN_PASSWORD=` (de 8 caracteres como mínimo).
 3. Ejecuta `docker compose up --build`.
 4. Abre http://localhost:8080/swagger-ui.html
 
@@ -18,7 +18,7 @@ Para detenerlo: `docker compose down`. Los datos se conservan.
 
 ## Cómo ejecutarlo
 1. Instala PostgreSQL y crea la base `monitor`.
-2. En IntelliJ, define las variables de entorno `DB_USER` y `DB_PASSWORD` en la configuración de ejecución (Run/Debug Configurations).
+2. En IntelliJ, define las variables de entorno `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` y `ADMIN_PASSWORD` en la configuración de ejecución (Run/Debug Configurations).
 3. Ejecuta `MonitorincidentesApplication`. Flyway crea las tablas automáticamente.
 4. Abre la documentación interactiva: http://localhost:8080/swagger-ui.html
 
@@ -27,6 +27,7 @@ Los datos se guardan en PostgreSQL y sobreviven a un reinicio. Las pruebas JUnit
 ## Rutas
 | Método y ruta | Qué hace |
 |---|---|
+| `POST /auth/login` | Recibe `nombreUsuario` y `contrasena` y devuelve un token |
 | `GET /incidentes` | Lista los incidentes, de 20 en 20 |
 | `POST /incidentes` | Crea un incidente con `titulo` y `servidorId` |
 | `PUT /incidentes/{id}/asignar?responsable=nombre` | Asigna un responsable |
@@ -62,7 +63,10 @@ La cabecera `X-Total-Count` indica el total de resultados.
 - **Usuarios:** el nombre de usuario tiene 50 caracteres como máximo, se guarda en minúsculas y sin espacios al inicio ni al final, y no se repite. El rol es `ADMINISTRADOR`, `TECNICO` o `CONSULTA`.
 - **Contraseñas:** de 8 caracteres como mínimo y 72 bytes como máximo. Solo se guarda su hash BCrypt y ninguna respuesta las incluye.
 
-> Todavía no hay inicio de sesión ni rutas protegidas: cualquiera que llegue a la API puede usarla, incluido `POST /usuarios`.
+- **Inicio de sesión:** `POST /auth/login` devuelve un token JWT que vence en 1 hora. Las demás rutas, salvo la documentación, lo exigen en la cabecera `Authorization: Bearer <token>`.
+- **Primer administrador:** si no hay ninguno, al arrancar se crea `admin` con la contraseña de `ADMIN_PASSWORD`.
+
+> Todavía no hay permisos por rol: cualquier usuario con sesión puede hacer todo.
 
 ## Errores
 Usan el formato Problem Details, con `status` y `detail`.
@@ -70,6 +74,7 @@ Usan el formato Problem Details, con `status` y `detail`.
 | Código | Cuándo |
 |---|---|
 | 400 | Datos o parámetros inválidos, responsable en blanco o cliente o servidor inexistente al registrar |
+| 401 | Falta el token, no es válido o venció; o el usuario o la contraseña no son correctos |
 | 404 | El incidente no existe |
 | 409 | El incidente, el cliente, el servidor o el usuario está repetido, o el incidente ya está cerrado |
 
@@ -116,6 +121,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Hice yo, con pistas y revisión de la IA: la dependencia, la migración, el enum, la entidad, el repositorio, los DTO, la configuración del codificador, el servicio, el controlador y sus pruebas JUnit; también ejecuté las pruebas en Postman.
 - Hizo la IA: la propuesta de OpenSpec, los casos de Postman, la revisión del archivo de pruebas y esta documentación.
 
+**Inicio de sesión**
+- Hice yo, con pistas y revisión de la IA: las dependencias y variables, el primer administrador, la firma del token, el login, las rutas protegidas y sus pruebas JUnit; también ejecuté las pruebas en Postman.
+- Hizo la IA: la propuesta de OpenSpec, la colección y los casos de Postman y esta documentación.
+
 ## Qué aprendí
 - El puerto 8080 queda ocupado si ejecuto la aplicación dos veces.
 - El Maven del proyecto no era compatible con mi IntelliJ; usé el incluido (Bundled).
@@ -136,9 +145,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Cuando el DTO de entrada deja de aceptar un string y pasa a pedir el id de otra entidad, el "duplicado" ya no se compara por texto sino por ese id navegando la relación (`servidorRegistrado.id` en el nombre del método); ahí conviene mover también la unicidad, en vez de dejarla atada al nombre.
 - El historial no es una tabla más: es una bitácora que depende de que la escritura real haya ocurrido primero (por eso `CREADO` va después del `try`). Verificarlo con una migración nueva son dos pruebas distintas: que lo nuevo se registre bien y que lo anterior no se rompa (de ahí el `[]` del incidente antiguo).
 - Un hash como BCrypt no se puede "destraducir" a la contraseña original, ni siquiera con acceso directo a la base de datos. Quien robe la tabla `usuario` no se lleva contraseñas reales: solo puede intentar adivinarlas una por una, y BCrypt es lento a propósito para frenar esos intentos.
+- Un JWT no es secreto: su contenido se puede leer solo con decodificar Base64, sin ninguna clave. Lo que protege al token no es que esté oculto, sino su firma: solo el servidor conoce `JWT_SECRET`, así que nadie puede fabricar un token válido ni alterar uno existente sin que la firma deje de coincidir. Por eso el login responde con el mismo mensaje y el mismo 401 tanto si el usuario no existe como si la contraseña está mal: si fueran distintos, alguien podría usar el login para adivinar, uno por uno, qué nombres de usuario existen.
 
 ## Próximos pasos
-1. Seguridad: inicio de sesión con JWT, permisos por rol y autor de cada cambio en el historial.
+1. Seguridad: permisos por rol y autor de cada cambio en el historial.
 2. Tiempos de atención, avisos a Teams e informes.
 3. Tablero en Angular.
 4. Publicación en un servidor.

@@ -5,8 +5,9 @@ Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan
 ## Cómo ejecutarlas
 1. Inicia la aplicación en IntelliJ (puerto 8080).
 2. En Postman: **Import** y elige `postman/monitor-incidentes.postman_collection.json`.
-3. Abre la colección y pulsa **Run**, sin cambiar el orden: S01 a S03 crean el cliente y los servidores de los incidentes, y varios casos usan datos de los anteriores.
-4. Anota el resultado en la columna **Postman**.
+3. En la pestaña **Variables** de la colección, escribe en `adminClave` (valor actual) la contraseña de `admin`, la de `ADMIN_PASSWORD`. No la guardes en el archivo ni la subas. S00 inicia sesión y guarda el token para las demás peticiones.
+4. Pulsa **Run**, sin cambiar el orden: S01 a S03 crean el cliente y los servidores de los incidentes, y varios casos usan datos de los anteriores.
+5. Anota el resultado en la columna **Postman**.
 
 ## Categorías
 
@@ -24,10 +25,11 @@ Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan
 | Vínculo | Incidentes sobre servidores registrados | P41, P42, P43, P44 |
 | Historial | Registro de cada cambio de un incidente | P45, P46, P47, P48, P49, P50, P51 |
 | Usuarios | Registrar y listar usuarios sin exponer contraseñas | P52, P53, P54, P55, P56, P57, P58, P59 |
+| Autenticación | Inicio de sesión, token y rutas protegidas | P60, P61, P62, P63, P64, P65, P66, P67 |
 
 ## Casos
 
-La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. Toda la colección (P01 a P59, 62 peticiones contando la preparación) se volvió a ejecutar en Postman el 2026-12-25, con la `V9` y la `V10` aplicadas. Se incluyen los casos de historial (P45 a P51) y los de usuarios (P52 a P59), que crean el primer registro real en la tabla `usuario` de PostgreSQL. También se confirmó que un incidente anterior a esta migración devuelve un historial vacío (`[]`).
+La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. Toda la colección (P01 a P59, 62 peticiones contando la preparación) se volvió a ejecutar en Postman el 2026-12-25, con la `V9` y la `V10` aplicadas. Se incluyen los casos de historial (P45 a P51) y los de usuarios (P52 a P59), que crean el primer registro real en la tabla `usuario` de PostgreSQL. El 2026-12-26, ya con el inicio de sesión, se volvió a ejecutar en Postman, incluidos S00 y los casos de autenticación (P60 a P67). También se confirmó que un incidente anterior a esta migración devuelve un historial vacío (`[]`).
 
 | Caso | Categoría | Descripción | Petición | Datos | Esperado | Verificado | Postman |
 |---|---|---|---|---|---|---|---|
@@ -90,5 +92,13 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P57 | Usuarios | Usuario sin rol | `POST /usuarios` | sin rol | 400 | — | Verde |
 | P58 | Usuarios | Nombre de usuario en blanco | `POST /usuarios` | nombreUsuario en blanco | 400 | — | Verde |
 | P59 | Usuarios | Listar usuarios sin contraseñas | `GET /usuarios` | — | 200, ordenados por nombre, sin contraseña ni hash | — | Verde |
+| P60 | Autenticación | Iniciar sesión con mayúsculas y espacios | `POST /auth/login` | nombreUsuario=`  ADMIN  ` | 200 con token | — | Verde |
+| P61 | Autenticación | Contraseña incorrecta | `POST /auth/login` | contrasena equivocada | 401, mensaje genérico | — | Verde |
+| P62 | Autenticación | Usuario que no existe | `POST /auth/login` | nombreUsuario=`nadie` | 401, el mismo mensaje | — | Verde |
+| P63 | Autenticación | Iniciar sesión con datos en blanco | `POST /auth/login` | nombre y contraseña en blanco | 400 | — | Verde |
+| P64 | Autenticación | Ruta protegida sin token | `GET /incidentes` | sin token | 401 Problem Details | — | Verde |
+| P65 | Autenticación | Token inventado | `GET /incidentes` | token falso | 401 | — | Verde |
+| P66 | Autenticación | Crear un usuario sin token | `POST /usuarios` | sin token | 401, no lo crea | — | Verde |
+| P67 | Autenticación | Documentación sin token | `GET /v3/api-docs` | sin token | 200 | — | Verde |
 
 A cada `servidor` y `nombre` de cliente, servidor o usuario la colección le agrega un número distinto en cada ejecución.
