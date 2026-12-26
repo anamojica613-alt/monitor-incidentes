@@ -36,11 +36,15 @@ class IncidenteApiTest {
     @Autowired
     private ClienteRepository clientes;
 
+    @Autowired
+    private HistorialIncidenteRepository historiales;
+
     private long clienteId;
     private long servidorId;
 
     @BeforeEach
     void preparar() {
+        historiales.deleteAll();
         repositorio.deleteAll();
         servidores.deleteAll();
         clientes.deleteAll();
@@ -51,6 +55,7 @@ class IncidenteApiTest {
 
     @AfterEach
     void limpiarDespues() {
+        historiales.deleteAll();
         repositorio.deleteAll();
         servidores.deleteAll();
         clientes.deleteAll();
@@ -272,6 +277,58 @@ class IncidenteApiTest {
         mvc.perform(get("/incidentes").param("q", "%"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    // Historial
+
+    @Test
+    void alCrearDejaUnRegistroCreado() throws Exception {
+        long id = crearYObtenerId(disco());
+
+        mvc.perform(get("/incidentes/{id}/historial", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].accion").value("CREADO"))
+                .andExpect(jsonPath("$[0].detalle").isEmpty());
+    }
+
+    @Test
+    void asignarDosVecesYCerrarDejaCuatroRegistrosEnOrden() throws Exception {
+        long id = crearYObtenerId(disco());
+        mvc.perform(put("/incidentes/{id}/asignar", id).param("responsable", "Laura"))
+                .andExpect(status().isOk());
+        mvc.perform(put("/incidentes/{id}/asignar", id).param("responsable", "Marta"))
+                .andExpect(status().isOk());
+        mvc.perform(put("/incidentes/{id}/cerrar", id))
+                .andExpect(status().isOk());
+
+        mvc.perform(get("/incidentes/{id}/historial", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$[0].accion").value("CREADO"))
+                .andExpect(jsonPath("$[1].accion").value("ASIGNADO"))
+                .andExpect(jsonPath("$[1].detalle").value("Laura"))
+                .andExpect(jsonPath("$[2].accion").value("ASIGNADO"))
+                .andExpect(jsonPath("$[2].detalle").value("Marta"))
+                .andExpect(jsonPath("$[3].accion").value("CERRADO"));
+    }
+
+    @Test
+    void elHistorialDeUnIdInexistenteDa404() throws Exception {
+        mvc.perform(get("/incidentes/{id}/historial", 999999))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void unCierreRepetidoNoAgregaRegistro() throws Exception {
+        long id = crearYObtenerId(disco());
+        mvc.perform(put("/incidentes/{id}/cerrar", id)).andExpect(status().isOk());
+
+        mvc.perform(put("/incidentes/{id}/cerrar", id)).andExpect(status().isConflict());
+
+        mvc.perform(get("/incidentes/{id}/historial", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
     }
 
     private long crearCliente(String nombre) {

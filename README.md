@@ -31,6 +31,7 @@ Los datos se guardan en PostgreSQL y sobreviven a un reinicio. Las pruebas JUnit
 | `POST /incidentes` | Crea un incidente con `titulo` y `servidorId` |
 | `PUT /incidentes/{id}/asignar?responsable=nombre` | Asigna un responsable |
 | `PUT /incidentes/{id}/cerrar` | Cierra el incidente |
+| `GET /incidentes/{id}/historial` | Muestra los cambios del incidente, del más antiguo al más reciente |
 | `GET /clientes` | Lista todos los clientes, ordenados por nombre |
 | `POST /clientes` | Registra un cliente con `nombre` |
 | `GET /servidores` | Lista los servidores con el nombre de su cliente |
@@ -55,6 +56,7 @@ La cabecera `X-Total-Count` indica el total de resultados.
 - **Clientes:** el nombre es obligatorio, de 100 caracteres como máximo, y se guarda sin espacios al inicio ni al final. No se repite aunque cambien las mayúsculas; un índice único en PostgreSQL lo garantiza.
 - **Servidores:** pertenecen a un cliente que debe existir. El nombre sigue las mismas reglas y no se repite dentro del mismo cliente; dos clientes sí pueden usar el mismo.
 - **Incidentes y servidores:** un incidente nuevo necesita un servidor registrado. Los anteriores a esta regla se conservan con el nombre del servidor y sin `servidorId`.
+- **Historial:** se guarda un registro cada vez que un incidente se crea, se asigna o se cierra, en la misma transacción que el cambio. Los incidentes anteriores a esta regla empiezan sin registros.
 
 ## Errores
 Usan el formato Problem Details, con `status` y `detail`.
@@ -100,6 +102,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Hice yo, con pistas y revisión de la IA: las migraciones, la relación en la entidad, los cambios del DTO, repositorio y servicio, y las pruebas JUnit; también ejecuté las pruebas en Postman.
 - Hizo la IA: la propuesta de OpenSpec, la colección de Postman y esta documentación.
 
+**Historial**
+- Hice yo, con pistas y revisión de la IA: la migración, el enum, la entidad, el repositorio, el DTO, los cambios del servicio y el controlador, y las pruebas JUnit; también ejecuté a mano las peticiones en Postman.
+- Hizo la IA: la propuesta de OpenSpec, los casos de Postman y esta documentación.
+
 ## Qué aprendí
 - El puerto 8080 queda ocupado si ejecuto la aplicación dos veces.
 - El Maven del proyecto no era compatible con mi IntelliJ; usé el incluido (Bundled).
@@ -118,10 +124,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Dónde vive una migración no se decide por si lleva `where` o no, sino por lo que soporta el motor de base de datos: la `V4` está en `migration-postgresql` porque H2 no admite un índice sobre una expresión como `lower(nombre)`; la ausencia de `where` solo explica en qué se diferencia de la `V2`.
 - Problema N+1: sin `join fetch`, listar servidores haría una consulta aparte por cada cliente distinto para traer sus datos; con `join fetch` todo llega en una sola consulta, y por eso está así en `ServidorRepository`.
 - Cuando el DTO de entrada deja de aceptar un string y pasa a pedir el id de otra entidad, el "duplicado" ya no se compara por texto sino por ese id navegando la relación (`servidorRegistrado.id` en el nombre del método); ahí conviene mover también la unicidad, en vez de dejarla atada al nombre.
+- El historial no es una tabla más: es una bitácora que depende de que la escritura real haya ocurrido primero (por eso `CREADO` va después del `try`). Verificarlo con una migración nueva son dos pruebas distintas: que lo nuevo se registre bien y que lo anterior no se rompa (de ahí el `[]` del incidente antiguo).
 
 ## Próximos pasos
-1. Historial de cambios de cada incidente.
-2. Usuarios, roles y seguridad (JWT).
-3. Tiempos de atención, avisos a Teams e informes.
-4. Tablero en Angular.
-5. Publicación en un servidor.
+1. Usuarios, roles y seguridad (JWT).
+2. Tiempos de atención, avisos a Teams e informes.
+3. Tablero en Angular.
+4. Publicación en un servidor.

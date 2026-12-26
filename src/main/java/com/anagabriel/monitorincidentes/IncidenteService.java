@@ -10,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 @Service
 @Transactional
@@ -17,10 +18,13 @@ public class IncidenteService {
 
     private final IncidenteRepository repositorio;
     private final ServidorRepository servidores;
+    private final HistorialIncidenteRepository historiales;
 
-    public IncidenteService(IncidenteRepository repositorio, ServidorRepository servidores) {
+    public IncidenteService(IncidenteRepository repositorio, ServidorRepository servidores,
+                             HistorialIncidenteRepository historiales) {
         this.repositorio = repositorio;
         this.servidores = servidores;
+        this.historiales = historiales;
     }
 
     @Transactional(readOnly = true)
@@ -46,15 +50,19 @@ public class IncidenteService {
         incidente.setServidorRegistrado(servidor);
         incidente.setPrioridad(Prioridad.segunTitulo(titulo));
         incidente.setFechaCreacion(ahora());
+        Incidente guardado;
         try {
             // saveAndFlush obliga a enviar el INSERT ya, dentro de este try.
             // Con solo save(), Spring lo manda al terminar el método, fuera de aquí.
-            return repositorio.saveAndFlush(incidente);
+            guardado = repositorio.saveAndFlush(incidente);
         } catch (DataIntegrityViolationException e) {
             // Dos peticiones a la vez pasaron el "exists" de arriba; el índice de la base
             // es quien de verdad lo impide.
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un incidente sin cerrar igual");
         }
+        // Recién aquí existe de verdad el incidente, con su id.
+        registrar(guardado, Accion.CREADO, null);
+        return guardado;
     }
 
     public Incidente asignar(Long id, String responsable) {
@@ -64,14 +72,38 @@ public class IncidenteService {
         Incidente incidente = buscarSinCerrar(id);
         incidente.setResponsable(responsable);
         incidente.setEstado(Estado.ASIGNADO);
-        return repositorio.save(incidente);
+        Incidente guardado = repositorio.save(incidente);
+        registrar(guardado, Accion.ASIGNADO, responsable);
+        return guardado;
     }
 
     public Incidente cerrar(Long id) {
         Incidente incidente = buscarSinCerrar(id);
         incidente.setEstado(Estado.CERRADO);
         incidente.setFechaCierre(ahora());
-        return repositorio.save(incidente);
+        Incidente guardado = repositorio.save(incidente);
+        registrar(guardado, Accion.CERRADO, null);
+        return guardado;
+    }
+
+    @Transactional(readOnly = true)
+    public List<CambioRespuesta> historial(Long id) {
+        if (!repositorio.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe");
+        }
+        return historiales.findByIncidenteIdOrderByFechaAscIdAsc(id).stream()
+                .map(h -> new CambioRespuesta(h.getAccion(), h.getDetalle(), h.getFecha()))
+                .toList();
+    }
+
+    // El detalle solo se usa al asignar (ahí guarda el responsable); crear y cerrar van sin detalle.
+    private void registrar(Incidente incidente, Accion accion, String detalle) {
+        HistorialIncidente cambio = new HistorialIncidente();
+        cambio.setIncidente(incidente);
+        cambio.setAccion(accion);
+        cambio.setDetalle(detalle);
+        cambio.setFecha(ahora());
+        historiales.save(cambio);
     }
 
     // La base guarda microsegundos; así la respuesta y la base coinciden.

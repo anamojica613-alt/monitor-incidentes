@@ -44,4 +44,9 @@ public class IncidenteController {
     public Incidente cerrar(@PathVariable Long id) {
         return servicio.cerrar(id);
     }
+
+    @GetMapping("/{id}/historial")
+    public List<CambioRespuesta> historial(@PathVariable Long id) {
+        return servicio.historial(id);
+    }
 }

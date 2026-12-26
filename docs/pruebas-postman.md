@@ -22,10 +22,11 @@ Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan
 | Clientes | Registrar y listar clientes, sin nombres repetidos | P27, P28, P29, P30, P31, P32, P33 |
 | Servidores | Servidores de cada cliente, sin repetir nombre en el mismo | P34, P35, P36, P37, P38, P39, P40 |
 | Vínculo | Incidentes sobre servidores registrados | P41, P42, P43, P44 |
+| Historial | Registro de cada cambio de un incidente | P45, P46, P47, P48, P49, P50, P51 |
 
 ## Casos
 
-La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. Toda la colección (P01 a P44) se volvió a ejecutar en Postman el 2026-12-25, ya adaptada a `servidorId`.
+La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. Toda la colección (P01 a P51) se volvió a ejecutar en Postman el 2026-12-25, con la `V9` aplicada y los casos de historial (P45 a P51) incluidos. También se confirmó que un incidente anterior a esta migración devuelve un historial vacío (`[]`).
 
 | Caso | Categoría | Descripción | Petición | Datos | Esperado | Verificado | Postman |
 |---|---|---|---|---|---|---|---|
@@ -73,5 +74,12 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P42 | Vínculo | Mismo título en servidor homónimo | `POST /incidentes` | servidorId=el de P36 | 201 | — | Verde |
 | P43 | Vínculo | Servidor que no existe | `POST /incidentes` | servidorId=`999999` | 400, detail El servidor no existe | — | Verde |
 | P44 | Vínculo | Incidentes anteriores al vínculo | `GET /incidentes?tamano=100` | — | 200, los anteriores con servidorId vacío | — | Verde |
+| P45 | Historial | Crear un incidente para el historial | `POST /incidentes` | servidorId=`srv-a` | 201 | — | Verde |
+| P46 | Historial | Asignar | `PUT /incidentes/{id}/asignar?responsable=Laura` | — | 200 | — | Verde |
+| P47 | Historial | Reasignar | `PUT /incidentes/{id}/asignar?responsable=Camila` | — | 200 | — | Verde |
+| P48 | Historial | Cerrar | `PUT /incidentes/{id}/cerrar` | — | 200 | — | Verde |
+| P49 | Historial | Cierre repetido | `PUT /incidentes/{id}/cerrar` | — | 409 | — | Verde |
+| P50 | Historial | Consultar el historial | `GET /incidentes/{id}/historial` | — | 200, CREADO, ASIGNADO, ASIGNADO, CERRADO | — | Verde |
+| P51 | Historial | Historial de un incidente que no existe | `GET /incidentes/999999/historial` | — | 404 | — | Verde |
 
 A cada `servidor` y `nombre` de cliente o servidor la colección le agrega un número distinto en cada ejecución.

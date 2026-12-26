@@ -1397,6 +1397,157 @@
           }
         }
       ]
+    },
+    {
+      "name": "P45 Crear un incidente para el historial",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Historial {{corrida}}\",\n  \"servidorId\": {{idSrvA}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"idHist\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P46 Asignar a Laura",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/incidentes/{{idHist}}/asignar?responsable=Laura",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P47 Reasignar a Camila",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/incidentes/{{idHist}}/asignar?responsable=Camila",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P48 Cerrar el incidente",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/incidentes/{{idHist}}/cerrar",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P49 Cierre repetido",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/incidentes/{{idHist}}/cerrar",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P50 Consultar el historial",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes/{{idHist}}/historial",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "const h = pm.response.json();",
+              "pm.test(\"Cuatro registros en orden\", () => pm.expect(h.map(x => x.accion)).to.eql([\"CREADO\", \"ASIGNADO\", \"ASIGNADO\", \"CERRADO\"]));",
+              "pm.test(\"Responsables\", () => pm.expect(h.map(x => x.detalle)).to.eql([null, \"Laura\", \"Camila\", null]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P51 Historial de un incidente que no existe",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes/999999/historial",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
