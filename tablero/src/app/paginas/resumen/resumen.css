@@ -1,0 +1,64 @@
+.resumen h1 {
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.resumen .error {
+  color: #b91c1c;
+}
+
+.tarjetas {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.tarjeta {
+  flex: 1;
+  background: #f3f4f6;
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.tarjeta.destacada {
+  background: #fee2e2;
+}
+
+.tarjeta h2 {
+  font-size: 2rem;
+  margin: 0;
+}
+
+.tarjeta p {
+  margin: 0.25rem 0 0;
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+.grupos {
+  display: flex;
+  gap: 2rem;
+}
+
+.grupo {
+  flex: 1;
+}
+
+.grupo h3 {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.grupo ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.grupo li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid #e5e7eb;
+}

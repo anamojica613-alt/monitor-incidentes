@@ -1,0 +1,72 @@
+<section class="lista">
+  <h1>Incidentes</h1>
+
+  <form class="filtros" (ngSubmit)="buscar()">
+    <label>
+      Estado
+      <select name="estado" [(ngModel)]="estado">
+        <option value="">Todos</option>
+        <option value="ABIERTO">Abierto</option>
+        <option value="ASIGNADO">Asignado</option>
+        <option value="CERRADO">Cerrado</option>
+      </select>
+    </label>
+
+    <label>
+      Buscar
+      <input type="text" name="texto" [(ngModel)]="texto" placeholder="Título…" />
+    </label>
+
+    <label class="casilla">
+      <input type="checkbox" name="vencidos" [(ngModel)]="vencidos" />
+      Solo vencidos
+    </label>
+
+    <button type="submit">Filtrar</button>
+  </form>
+
+  @if (cargando()) {
+    <p>Cargando…</p>
+  } @else if (error()) {
+    <p class="error">No se pudieron cargar los incidentes. Intenta de nuevo.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Servidor</th>
+          <th>Prioridad</th>
+          <th>Estado</th>
+          <th>Responsable</th>
+          <th>Vencido</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (incidente of incidentes(); track incidente.id) {
+          <tr [class.vencido]="incidente.vencido">
+            <td>{{ incidente.titulo }}</td>
+            <td>{{ incidente.servidor }}</td>
+            <td>{{ incidente.prioridad }}</td>
+            <td>{{ incidente.estado }}</td>
+            <td>{{ incidente.responsable ?? '—' }}</td>
+            <td>{{ incidente.vencido ? 'Sí' : 'No' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">No hay incidentes con estos filtros.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="paginacion">
+      <button type="button" (click)="irAPagina(pagina() - 1)" [disabled]="pagina() === 0">
+        Anterior
+      </button>
+      <span>Página {{ pagina() + 1 }} de {{ totalPaginas() }} ({{ total() }} en total)</span>
+      <button type="button" (click)="irAPagina(pagina() + 1)" [disabled]="pagina() + 1 >= totalPaginas()">
+        Siguiente
+      </button>
+    </div>
+  }
+</section>

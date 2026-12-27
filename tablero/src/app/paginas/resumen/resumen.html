@@ -1,0 +1,40 @@
+<section class="resumen">
+  <h1>Resumen</h1>
+
+  @if (cargando()) {
+    <p>Cargando…</p>
+  } @else if (error()) {
+    <p class="error">No se pudo cargar el resumen.</p>
+  } @else if (resumen(); as datos) {
+    <div class="tarjetas">
+      <article class="tarjeta">
+        <h2>{{ datos.total }}</h2>
+        <p>Total de incidentes</p>
+      </article>
+      <article class="tarjeta destacada">
+        <h2>{{ datos.vencidos }}</h2>
+        <p>Vencidos</p>
+      </article>
+    </div>
+
+    <div class="grupos">
+      <div class="grupo">
+        <h3>Por estado</h3>
+        <ul>
+          @for (par of entradas(datos.porEstado); track par[0]) {
+            <li><span>{{ par[0] }}</span><strong>{{ par[1] }}</strong></li>
+          }
+        </ul>
+      </div>
+
+      <div class="grupo">
+        <h3>Por prioridad</h3>
+        <ul>
+          @for (par of entradas(datos.porPrioridad); track par[0]) {
+            <li><span>{{ par[0] }}</span><strong>{{ par[1] }}</strong></li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+</section>

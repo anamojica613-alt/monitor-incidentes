@@ -1,0 +1,12 @@
+@if (sesion.haySesion()) {
+  <nav class="barra">
+    <span class="marca">Monitor de Incidentes</span>
+    <a routerLink="/resumen">Resumen</a>
+    <a routerLink="/lista">Incidentes</a>
+    <button type="button" class="salir" (click)="sesion.salir()">Salir</button>
+  </nav>
+}
+
+<main>
+  <router-outlet />
+</main>

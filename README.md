@@ -80,6 +80,17 @@ La cabecera `X-Total-Count` indica el total de resultados.
 - **Aplicaciones y responsables:** una aplicación pertenece a un servidor que debe existir, y tiene un responsable (`TECNICO` o `ADMINISTRADOR`, nunca `CONSULTA`) que también debe existir. Su nombre no se repite dentro del mismo servidor, sin importar las mayúsculas, pero sí puede repetirse en servidores distintos. Solo `ADMINISTRADOR` registra aplicaciones; todos los roles las listan. Un incidente puede indicar opcionalmente una `aplicacionId`, que debe pertenecer al mismo servidor del incidente.
 - **Avisos a Discord:** al crear un incidente de prioridad ALTA, se envía un aviso al canal de Discord configurado en `AVISOS_WEBHOOK_URL` (título, prioridad, servidor y cliente). Si la variable está vacía, o la prioridad no es ALTA, no se envía nada. Si Discord no responde, el incidente se crea igual: el fallo solo queda en el log, sin la dirección del webhook.
 
+## Tablero web
+Pantalla en Angular, en la carpeta `tablero/`, para iniciar sesión, ver el resumen y filtrar la lista de incidentes. Solo consulta. Con la API levantada en el puerto 8080 y Node 24:
+
+```
+cd tablero
+npm install
+npm start
+```
+
+Abre http://localhost:4200. Las pruebas se ejecutan con `npm test`.
+
 ## Errores
 Usan el formato Problem Details, con `status` y `detail`.
 
@@ -162,6 +173,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Hizo la IA: la propuesta de OpenSpec, el componente que envía el aviso, el evento que lo dispara, sus pruebas JUnit y esta documentación.
 - También me encargué de: aprobar el diseño, crear el webhook en Discord y confirmar que el aviso llega.
 
+**Tablero en Angular**
+- Hice yo, con pistas y revisión de la IA: el proyecto Angular, el proxy, las rutas, el servicio de sesión, el interceptor, el guard, las pantallas y las pruebas; también lo comprobé en el navegador.
+- Hizo la IA: la propuesta de OpenSpec y esta documentación.
+
 ## Qué aprendí
 - El puerto 8080 queda ocupado si ejecuto la aplicación dos veces.
 - El Maven del proyecto no era compatible con mi IntelliJ; usé el incluido (Bundled).
@@ -195,6 +210,8 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - `@TransactionalEventListener(phase = AFTER_COMMIT)` atiende el evento cuando la transacción ya cerró, y con ella la sesión de Hibernate: si el evento llevara la entidad `Servidor`, leer su `cliente` (una relación perezosa) lanzaría `LazyInitializationException`. Por eso `IncidenteCreado` solo lleva valores ya resueltos (`String`, `Long`, `Prioridad`), nunca una entidad.
 - Un error que no se vio al escribir el código sino al correr la prueba: `MockRestServiceServer.bindTo(builder)` instala su propia fábrica de peticiones en ese builder; si el componente luego llama `.requestFactory(...)` en el mismo builder para poner un timeout, se la pisa, y la prueba termina llamando a Discord de verdad. La solución fue mover los timeouts a `spring.http.clients.*` en `application.properties`, para no tocar el builder en el componente.
 
+- Un guard de Angular (`authGuard`) no es seguridad real: solo evita que se muestre una pantalla si no hay token guardado, pero cualquiera podría saltárselo desde las herramientas del navegador. La seguridad de verdad sigue viviendo en la API (el filtro de Spring Security que rechaza sin token o con el rol equivocado); el guard solo evita una llamada que de todas formas la API va a rechazar, y le ahorra al usuario ver una pantalla rota pidiendo datos que nunca van a llegar, mandándolo directo al login.
+- Un guard de Angular (`authGuard`) no es seguridad real: solo evita que se muestre una pantalla si no hay token guardado, y se puede saltar desde las herramientas del navegador. La seguridad está en la API, donde Spring Security rechaza las peticiones sin token o con un rol sin permiso. El guard le ahorra al usuario ver una pantalla sin datos y lo manda directo al inicio de sesión.
+
 ## Próximos pasos
-1. Tablero en Angular.
-2. Publicación en un servidor.
+1. Publicación en un servidor.

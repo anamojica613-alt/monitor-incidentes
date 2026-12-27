@@ -1,0 +1,14 @@
+{
+  "/auth": {
+    "target": "http://localhost:8080",
+    "secure": false
+  },
+  "/incidentes": {
+    "target": "http://localhost:8080",
+    "secure": false
+  },
+  "/informes": {
+    "target": "http://localhost:8080",
+    "secure": false
+  }
+}

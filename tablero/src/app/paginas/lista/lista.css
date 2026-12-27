@@ -1,0 +1,83 @@
+.lista h1 {
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.filtros {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.filtros label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  color: #374151;
+}
+
+.filtros .casilla {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.filtros input,
+.filtros select {
+  padding: 0.4rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.375rem;
+}
+
+.filtros button {
+  padding: 0.45rem 1rem;
+  background: #1f2937;
+  color: #fff;
+  border: none;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+tr.vencido td {
+  color: #b91c1c;
+}
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+
+.paginacion button {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.paginacion button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.lista .error {
+  color: #b91c1c;
+}

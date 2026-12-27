@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  min-height: 100dvh;
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background: #1f2937;
+  color: #fff;
+}
+
+.barra .marca {
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.barra a {
+  color: #e5e7eb;
+  text-decoration: none;
+}
+
+.barra a:hover {
+  text-decoration: underline;
+}
+
+.barra .salir {
+  background: transparent;
+  border: 1px solid #9ca3af;
+  color: #fff;
+  border-radius: 0.375rem;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+
+.barra .salir:hover {
+  background: #374151;
+}
+
+main {
+  padding: 1.5rem;
+  max-width: 960px;
+  margin: 0 auto;
+}

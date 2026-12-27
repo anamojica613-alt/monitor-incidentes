@@ -1,0 +1,23 @@
+<section class="login">
+  <h1>Iniciar sesión</h1>
+
+  <form [formGroup]="formulario" (ngSubmit)="entrar()">
+    <label>
+      Usuario
+      <input type="text" formControlName="nombreUsuario" autocomplete="username" />
+    </label>
+
+    <label>
+      Contraseña
+      <input type="password" formControlName="contrasena" autocomplete="current-password" />
+    </label>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <button type="submit" [disabled]="cargando()">
+      {{ cargando() ? 'Entrando…' : 'Entrar' }}
+    </button>
+  </form>
+</section>
