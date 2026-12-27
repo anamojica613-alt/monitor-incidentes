@@ -29,10 +29,11 @@ Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan
 | Permisos | Qué puede hacer cada rol | P68, P69, P70, P71, P72, P73, P74, P75, P76, P77, P78, P79, P80, P81 |
 | Tiempos de atención | Fecha límite, vencidos y autor del historial (P84) | P83, P84, P85, P86, P87 |
 | Informes | Resumen de incidentes por estado, prioridad y vencidos | P88, P89 |
+| Aplicaciones y responsables | Registrar aplicaciones con dueño, y vincularlas a un incidente | P90, P91, P92, P93, P94, P95, P96, P97, P98, P99, P100, P101, P102, P103, P104, P105 |
 
 ## Casos
 
-La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. Toda la colección (P01 a P59, 62 peticiones contando la preparación) se volvió a ejecutar en Postman el 2026-12-25, con la `V9` y la `V10` aplicadas. Se incluyen los casos de historial (P45 a P51) y los de usuarios (P52 a P59), que crean el primer registro real en la tabla `usuario` de PostgreSQL. El 2026-12-26, ya con el inicio de sesión, se volvió a ejecutar en Postman, incluidos S00 y los casos de autenticación (P60 a P67). Los casos de permisos (P68 a P81) se ejecutaron el 2026-12-26 con toda la colección, en verde. Los casos P83 a P87 se ejecutaron el 2026-12-26 con el `V12` aplicado, en verde. Los casos P88 y P89 (resumen) se ejecutaron el 2026-12-26, en verde: el total coincide con la suma por estado y por prioridad, y Consulta también lo ve. También se confirmó que un incidente anterior a esta migración devuelve un historial vacío (`[]`). El caso de autor (P82) se ejecutó el 2026-12-26: el historial del incidente creado devuelve autor=`admin`.
+La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. Toda la colección (P01 a P59, 62 peticiones contando la preparación) se volvió a ejecutar en Postman el 2026-12-25, con la `V9` y la `V10` aplicadas. Se incluyen los casos de historial (P45 a P51) y los de usuarios (P52 a P59), que crean el primer registro real en la tabla `usuario` de PostgreSQL. El 2026-12-26, ya con el inicio de sesión, se volvió a ejecutar en Postman, incluidos S00 y los casos de autenticación (P60 a P67). Los casos de permisos (P68 a P81) se ejecutaron el 2026-12-26 con toda la colección, en verde. Los casos P83 a P87 se ejecutaron el 2026-12-26 con el `V12` aplicado, en verde. Los casos P88 y P89 (resumen) se ejecutaron el 2026-12-26, en verde: el total coincide con la suma por estado y por prioridad, y Consulta también lo ve. También se confirmó que un incidente anterior a esta migración devuelve un historial vacío (`[]`). El caso de autor (P82) se ejecutó el 2026-12-26: el historial del incidente creado devuelve autor=`admin`. Los casos de aplicaciones y responsables (P90 a P105) se ejecutaron el 2026-12-27, en verde: se crearon un responsable técnico y uno de consulta, una aplicación válida y sus validaciones (servidor inexistente, responsable inexistente, responsable de rol CONSULTA, nombre repetido en el mismo servidor y en otro servidor), el listado por rol (técnico y consulta no registran, consulta sí lista), y la vinculación `aplicacionId` en el incidente (mismo servidor, otro servidor, aplicación inexistente, y sin aplicación).
 
 | Caso | Categoría | Descripción | Petición | Datos | Esperado | Verificado | Postman |
 |---|---|---|---|---|---|---|---|
@@ -125,5 +126,21 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P87 | Tiempos de atención | Valor inválido en el filtro | `GET /incidentes?vencidos=quizas` | — | 400 | — | Verde |
 | P88 | Informes | El resumen cuenta los incidentes | `GET /informes/resumen` | — | 200, total = suma por estado = suma por prioridad | — | Verde |
 | P89 | Informes | Consulta ve el resumen | `GET /informes/resumen` | — | 200 | — | Verde |
+| P90 | Aplicaciones y responsables | Crear un responsable técnico | `POST /usuarios` | nombreUsuario=`resp-tec` | 201 | 2026-12-27 | Verde |
+| P91 | Aplicaciones y responsables | Crear un responsable de rol consulta | `POST /usuarios` | nombreUsuario=`resp-con` | 201 | 2026-12-27 | Verde |
+| P92 | Aplicaciones y responsables | Crear una aplicación | `POST /aplicaciones` | nombre=`app-pagos`, servidorId=`srv-a`, responsableId=resp-tec | 201, con servidorNombre y responsableNombre | 2026-12-27 | Verde |
+| P93 | Aplicaciones y responsables | Servidor que no existe | `POST /aplicaciones` | servidorId=`999999` | 400, "El servidor no existe" | 2026-12-27 | Verde |
+| P94 | Aplicaciones y responsables | Responsable que no existe | `POST /aplicaciones` | responsableId=`999999` | 400, "El responsable no existe" | 2026-12-27 | Verde |
+| P95 | Aplicaciones y responsables | Responsable de rol CONSULTA | `POST /aplicaciones` | responsableId=resp-con | 400, "El responsable no puede ser de rol CONSULTA" | 2026-12-27 | Verde |
+| P96 | Aplicaciones y responsables | Nombre repetido en el mismo servidor | `POST /aplicaciones` | mismo nombre y servidor que P92, con otras mayúsculas | 409 | 2026-12-27 | Verde |
+| P97 | Aplicaciones y responsables | El mismo nombre se repite en otro servidor | `POST /aplicaciones` | mismo nombre que P92, servidorId=`srv-b` | 201 | 2026-12-27 | Verde |
+| P98 | Aplicaciones y responsables | Listar las aplicaciones ordenadas por nombre | `GET /aplicaciones` | — | 200, orden alfabético | 2026-12-27 | Verde |
+| P99 | Aplicaciones y responsables | Técnico no registra aplicaciones | `POST /aplicaciones` | token técnico | 403 | 2026-12-27 | Verde |
+| P100 | Aplicaciones y responsables | Consulta no registra aplicaciones | `POST /aplicaciones` | token consulta | 403 | 2026-12-27 | Verde |
+| P101 | Aplicaciones y responsables | Consulta sí ve las aplicaciones | `GET /aplicaciones` | token consulta | 200 | 2026-12-27 | Verde |
+| P102 | Aplicaciones y responsables | Incidente con aplicación del mismo servidor | `POST /incidentes` | servidorId=`srv-a`, aplicacionId=app P92 | 201, aplicacionId presente | 2026-12-27 | Verde |
+| P103 | Aplicaciones y responsables | Incidente con aplicación de otro servidor | `POST /incidentes` | servidorId=`srv-a`, aplicacionId=app P97 (de `srv-b`) | 400, "La aplicación no es de ese servidor" | 2026-12-27 | Verde |
+| P104 | Aplicaciones y responsables | Incidente con aplicación que no existe | `POST /incidentes` | aplicacionId=`999999` | 400, "La aplicación no existe" | 2026-12-27 | Verde |
+| P105 | Aplicaciones y responsables | Incidente sin aplicación sigue funcionando | `POST /incidentes` | sin aplicacionId | 201, aplicacionId vacío | 2026-12-27 | Verde |
 
 A cada `servidor` y `nombre` de cliente, servidor o usuario la colección le agrega un número distinto en cada ejecución.

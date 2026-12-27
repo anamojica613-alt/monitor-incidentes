@@ -23,6 +23,10 @@ public class Incidente {
     @JoinColumn(name = "servidor_id")
     private Servidor servidorRegistrado;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "aplicacion_id")
+    private Aplicacion aplicacion;
+
     private String responsable;
 
     @Enumerated(EnumType.STRING)
@@ -51,6 +55,14 @@ public class Incidente {
 
     public Long getServidorId() {
         return servidorRegistrado == null ? null : servidorRegistrado.getId();
+    }
+
+    @JsonIgnore
+    public Aplicacion getAplicacion() { return aplicacion; }
+    public void setAplicacion(Aplicacion aplicacion) { this.aplicacion = aplicacion; }
+
+    public Long getAplicacionId() {
+        return aplicacion == null ? null : aplicacion.getId();
     }
 
     public String getResponsable() { return responsable; }

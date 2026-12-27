@@ -2696,6 +2696,552 @@
           }
         }
       ]
+    },
+    {
+      "name": "P90 Crear un responsable técnico",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"resp-tec-{{corrida}}\", \"contrasena\": \"{{clavePrueba}}\", \"rol\": \"TECNICO\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"idResponsable\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P91 Crear un responsable de rol consulta",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreUsuario\": \"resp-con-{{corrida}}\", \"contrasena\": \"{{clavePrueba}}\", \"rol\": \"CONSULTA\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"idResponsableConsulta\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P92 Crear una aplicación",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/aplicaciones",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"app-pagos-{{corrida}}\",\n  \"servidorId\": {{idSrvA}},\n  \"responsableId\": {{idResponsable}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "const a = pm.response.json();",
+              "pm.test(\"nombre y relaciones\", () => { pm.expect(a.nombre).to.eql(\"app-pagos-\" + pm.collectionVariables.get(\"corrida\")); pm.expect(a.servidorId).to.eql(Number(pm.collectionVariables.get(\"idSrvA\"))); pm.expect(a.responsableId).to.eql(Number(pm.collectionVariables.get(\"idResponsable\"))); });",
+              "pm.collectionVariables.set(\"idAplicacion\", a.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P93 Aplicación con servidor que no existe",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/aplicaciones",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"app-fantasma-{{corrida}}\",\n  \"servidorId\": 999999,\n  \"responsableId\": {{idResponsable}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"detail correcto\", () => pm.expect(pm.response.json().detail).to.eql(\"El servidor no existe\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P94 Aplicación con responsable que no existe",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/aplicaciones",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"app-fantasma-{{corrida}}\",\n  \"servidorId\": {{idSrvA}},\n  \"responsableId\": 999999\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"detail correcto\", () => pm.expect(pm.response.json().detail).to.eql(\"El responsable no existe\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P95 Aplicación con responsable de rol consulta",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/aplicaciones",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"app-sin-dueno-{{corrida}}\",\n  \"servidorId\": {{idSrvA}},\n  \"responsableId\": {{idResponsableConsulta}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"detail correcto\", () => pm.expect(pm.response.json().detail).to.eql(\"El responsable no puede ser de rol CONSULTA\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P96 Nombre repetido en el mismo servidor",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/aplicaciones",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"APP-PAGOS-{{corrida}}\",\n  \"servidorId\": {{idSrvA}},\n  \"responsableId\": {{idResponsable}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P97 El mismo nombre se repite en otro servidor",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/aplicaciones",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"app-pagos-{{corrida}}\",\n  \"servidorId\": {{idSrvB}},\n  \"responsableId\": {{idResponsable}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"idAplicacionOtroServidor\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P98 Listar las aplicaciones ordenadas por nombre",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/aplicaciones",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "const nombres = pm.response.json().map(a => a.nombre);",
+              "const ordenado = [...nombres].sort((a, b) => a.localeCompare(b));",
+              "pm.test(\"viene ordenada por nombre\", () => pm.expect(nombres).to.eql(ordenado));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P99 Técnico no registra aplicaciones",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/aplicaciones",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"app-tecnico-{{corrida}}\",\n  \"servidorId\": {{idSrvA}},\n  \"responsableId\": {{idResponsable}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenTecnico}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P100 Consulta no registra aplicaciones",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/aplicaciones",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"app-consulta-{{corrida}}\",\n  \"servidorId\": {{idSrvA}},\n  \"responsableId\": {{idResponsable}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenConsulta}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P101 Consulta sí ve las aplicaciones",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/aplicaciones",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenConsulta}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P102 Incidente con aplicación del mismo servidor",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Caido con app {{corrida}}\",\n  \"servidorId\": {{idSrvA}},\n  \"aplicacionId\": {{idAplicacion}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"aplicacionId correcto\", () => pm.expect(pm.response.json().aplicacionId).to.eql(Number(pm.collectionVariables.get(\"idAplicacion\"))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P103 Incidente con aplicación de otro servidor",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Caido con app ajena {{corrida}}\",\n  \"servidorId\": {{idSrvA}},\n  \"aplicacionId\": {{idAplicacionOtroServidor}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"detail correcto\", () => pm.expect(pm.response.json().detail).to.eql(\"La aplicación no es de ese servidor\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P104 Incidente con aplicación que no existe",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Caido con app fantasma {{corrida}}\",\n  \"servidorId\": {{idSrvA}},\n  \"aplicacionId\": 999999\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"detail correcto\", () => pm.expect(pm.response.json().detail).to.eql(\"La aplicación no existe\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P105 Incidente sin aplicación sigue funcionando",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Caido sin app {{corrida}}\",\n  \"servidorId\": {{idSrvA}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"aplicacionId vacío\", () => pm.expect(pm.response.json().aplicacionId).to.be.null);"
+            ]
+          }
+        }
+      ]
     }
   ],
   "auth": {

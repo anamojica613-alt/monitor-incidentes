@@ -19,7 +19,7 @@ API REST de portafolio para registrar, asignar y cerrar incidentes de servidores
 - OpenSpec en PowerShell: `openspec.cmd` (los scripts `.ps1` están bloqueados).
 - Repositorio: https://github.com/anamojica613-alt/monitor-incidentes (rama main).
 
-## Estado actual (2026-12-25): versión 1.0
+## Estado actual (2026-12-27): versión 1.0
 Terminada y subida a GitHub, en el paquete `com.anagabriel.monitorincidentes`:
 reglas de negocio en `IncidenteService`, DTO `NuevoIncidente`, filtro, búsqueda, páginas,
 errores con Problem Details, Swagger, pruebas JUnit, PostgreSQL con Flyway y Docker Compose.
@@ -33,13 +33,13 @@ Se pueden registrar y listar usuarios con rol y contraseña en hash BCrypt (`/us
 Cada registro nuevo del historial guarda el nombre de quien hizo el cambio (migración V11).
 Cada incidente tiene fecha límite según su prioridad y se puede filtrar por vencidos (migración V12).
 `GET /informes/resumen` da el total de incidentes, por estado, por prioridad y los vencidos (sin migración nueva).
+Se pueden registrar y listar aplicaciones, con un servidor y un responsable (`TECNICO` o `ADMINISTRADOR`) que deben existir, y cada incidente puede indicar opcionalmente a cuál pertenece (`/aplicaciones`, migraciones V13, V14 y V15).
 
 - Comportamiento actual: `openspec/specs/`.
 - Casos de Postman: `docs/pruebas-postman.md` y la carpeta `postman`. Cada regla nueva agrega su caso.
 
 ## Pendiente
-- Aplicaciones y responsables.
-- Avisos a Teams.
+- Avisos a Discord.
 - Tablero en Angular.
 - Publicación en un servidor.
 

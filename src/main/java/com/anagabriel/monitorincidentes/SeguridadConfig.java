@@ -77,8 +77,8 @@ public class SeguridadConfig {
                 .authorizeHttpRequests(peticiones -> peticiones
                         .requestMatchers("/auth/login", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**")
                         .permitAll()
-                        // Ver incidentes, historial, clientes, servidores y el resumen: los tres roles.
-                        .requestMatchers(HttpMethod.GET, "/incidentes/**", "/clientes", "/servidores", "/informes/**")
+                        // Ver incidentes, historial, clientes, servidores, aplicaciones y el resumen: los tres roles.
+                        .requestMatchers(HttpMethod.GET, "/incidentes/**", "/clientes", "/servidores", "/informes/**", "/aplicaciones")
                         .hasAnyRole("ADMINISTRADOR", "TECNICO", "CONSULTA")
                         // Crear, asignar y cerrar incidentes: ADMINISTRADOR y TECNICO.
                         .requestMatchers(HttpMethod.POST, "/incidentes")

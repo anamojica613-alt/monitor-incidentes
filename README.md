@@ -29,7 +29,7 @@ Los datos se guardan en PostgreSQL y sobreviven a un reinicio. Las pruebas JUnit
 |---|---|
 | `POST /auth/login` | Recibe `nombreUsuario` y `contrasena` y devuelve un token |
 | `GET /incidentes` | Lista los incidentes, de 20 en 20 |
-| `POST /incidentes` | Crea un incidente con `titulo` y `servidorId` |
+| `POST /incidentes` | Crea un incidente con `titulo`, `servidorId` y, si aplica, `aplicacionId` |
 | `PUT /incidentes/{id}/asignar?responsable=nombre` | Asigna un responsable |
 | `PUT /incidentes/{id}/cerrar` | Cierra el incidente |
 | `GET /incidentes/{id}/historial` | Muestra los cambios del incidente, del más antiguo al más reciente |
@@ -39,6 +39,8 @@ Los datos se guardan en PostgreSQL y sobreviven a un reinicio. Las pruebas JUnit
 | `POST /servidores` | Registra un servidor con `nombre` y `clienteId` |
 | `GET /usuarios` | Lista los usuarios con su rol, ordenados por nombre de usuario |
 | `POST /usuarios` | Registra un usuario con `nombreUsuario`, `contrasena` y `rol` |
+| `GET /aplicaciones` | Lista las aplicaciones, ordenadas por nombre |
+| `POST /aplicaciones` | Registra una aplicación con `nombre`, `servidorId` y `responsableId` |
 | `GET /informes/resumen` | Total de incidentes, conteos por estado y por prioridad, y cuántos están vencidos |
 
 La lista de incidentes admite estos parámetros, que se pueden combinar:
@@ -75,16 +77,18 @@ La cabecera `X-Total-Count` indica el total de resultados.
 
 - **Informes:** el resumen cuenta todos los estados y todas las prioridades, aunque algún conteo sea cero, y los calcula la base de datos en vez de traer los incidentes a memoria. Los `vencidos` del resumen usan la misma regla que el filtro de la lista.
 
+- **Aplicaciones y responsables:** una aplicación pertenece a un servidor que debe existir, y tiene un responsable (`TECNICO` o `ADMINISTRADOR`, nunca `CONSULTA`) que también debe existir. Su nombre no se repite dentro del mismo servidor, sin importar las mayúsculas, pero sí puede repetirse en servidores distintos. Solo `ADMINISTRADOR` registra aplicaciones; todos los roles las listan. Un incidente puede indicar opcionalmente una `aplicacionId`, que debe pertenecer al mismo servidor del incidente.
+
 ## Errores
 Usan el formato Problem Details, con `status` y `detail`.
 
 | Código | Cuándo |
 |---|---|
-| 400 | Datos o parámetros inválidos, responsable en blanco o cliente o servidor inexistente al registrar |
+| 400 | Datos o parámetros inválidos, responsable en blanco o cliente, servidor, responsable o aplicación inexistente al registrar |
 | 401 | Falta el token, no es válido o venció; o el usuario o la contraseña no son correctos |
 | 403 | El rol no permite la acción |
 | 404 | El incidente no existe |
-| 409 | El incidente, el cliente, el servidor o el usuario está repetido, o el incidente ya está cerrado |
+| 409 | El incidente, el cliente, el servidor, el usuario o la aplicación está repetido, o el incidente ya está cerrado |
 
 ## Pruebas
 - **JUnit:** en IntelliJ, clic derecho en `src/test/java` y "Run All Tests". Hay pruebas unitarias y de integración.
@@ -149,6 +153,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Hice yo, con pistas y revisión de la IA: las consultas de conteo, el DTO, el servicio, el controlador, la regla de acceso y la prueba JUnit; también ejecuté las pruebas en Postman.
 - Hizo la IA: la propuesta de OpenSpec, los casos de Postman y esta documentación.
 
+**Aplicaciones y responsables**
+- Hice yo, con pistas y revisión de la IA: las migraciones, la entidad y el repositorio, los DTO, el servicio, el controlador, la regla de acceso y las pruebas JUnit; también ejecuté las pruebas en Postman.
+- Hizo la IA: la propuesta de OpenSpec, los casos de Postman y esta documentación.
+
 ## Qué aprendí
 - El puerto 8080 queda ocupado si ejecuto la aplicación dos veces.
 - El Maven del proyecto no era compatible con mi IntelliJ; usé el incluido (Bundled).
@@ -176,7 +184,11 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 
 - Por qué el resumen no usa un `group by`: un `group by prioridad` solo devuelve una fila por cada valor que ya existe en la tabla, así que una prioridad sin ningún incidente (por ejemplo BAJA, si todavía no hay ninguno) desaparecería en vez de salir en cero. Contar cada valor del enum por separado (`countByEstado`, `countByPrioridad`) sí garantiza que los tres estados y las tres prioridades aparezcan siempre, aunque su conteo sea cero.
 
+- El índice único de aplicación es sobre dos columnas (`servidor_id, lower(nombre)`), no sobre una sola: así el mismo nombre no se repite dentro de un servidor, pero sí puede repetirse en otro, porque la base compara la pareja completa, no cada columna por separado.
+- La llave foránea de `responsable_id` hacia `usuario` solo le garantiza a la base que ese id exista; no sabe nada de roles. Que el responsable no pueda ser `CONSULTA` es una regla de negocio y por eso vive en el servicio, no en la migración: la base de datos protege la integridad referencial, pero las reglas de dominio las valida el código.
+- Por qué `saveAndFlush` también hizo falta aquí: sin forzar el INSERT dentro del `try`, el error de nombre repetido (que solo el índice único detecta, no la comprobación `existsBy...` si dos peticiones llegan casi al mismo tiempo) aparecería después, cuando Spring ya cerró el método, y el `catch` nunca lo alcanzaría.
+
 ## Próximos pasos
-1. Avisos a Teams.
+1. Avisos a Discord.
 2. Tablero en Angular.
 3. Publicación en un servidor.

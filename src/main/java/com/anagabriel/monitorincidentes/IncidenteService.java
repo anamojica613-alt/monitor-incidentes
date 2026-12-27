@@ -18,12 +18,14 @@ public class IncidenteService {
 
     private final IncidenteRepository repositorio;
     private final ServidorRepository servidores;
+    private final AplicacionRepository aplicaciones;
     private final HistorialIncidenteRepository historiales;
 
     public IncidenteService(IncidenteRepository repositorio, ServidorRepository servidores,
-                             HistorialIncidenteRepository historiales) {
+                             AplicacionRepository aplicaciones, HistorialIncidenteRepository historiales) {
         this.repositorio = repositorio;
         this.servidores = servidores;
+        this.aplicaciones = aplicaciones;
         this.historiales = historiales;
     }
 
@@ -48,6 +50,14 @@ public class IncidenteService {
         incidente.setTitulo(titulo);
         incidente.setServidor(servidor.getNombre());
         incidente.setServidorRegistrado(servidor);
+        if (datos.aplicacionId() != null) {
+            Aplicacion aplicacion = aplicaciones.findById(datos.aplicacionId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "La aplicación no existe"));
+            if (!aplicacion.getServidor().getId().equals(servidor.getId())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La aplicación no es de ese servidor");
+            }
+            incidente.setAplicacion(aplicacion);
+        }
         incidente.setPrioridad(Prioridad.segunTitulo(titulo));
         incidente.setFechaCreacion(ahora());
         incidente.setFechaLimite(incidente.getFechaCreacion().plus(incidente.getPrioridad().getPlazo()));
