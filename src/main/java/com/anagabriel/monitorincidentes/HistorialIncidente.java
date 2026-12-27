@@ -23,6 +23,9 @@ public class HistorialIncidente {
 
     private Instant fecha;
 
+    @Column(length = 50)
+    private String autor;
+
     public Long getId() { return id; }
 
     public Incidente getIncidente() { return incidente; }
@@ -36,4 +39,7 @@ public class HistorialIncidente {
 
     public Instant getFecha() { return fecha; }
     public void setFecha(Instant fecha) { this.fecha = fecha; }
+
+    public String getAutor() { return autor; }
+    public void setAutor(String autor) { this.autor = autor; }
 }

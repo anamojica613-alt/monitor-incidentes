@@ -30,14 +30,16 @@ Cada incidente nuevo apunta a un servidor registrado (`servidorId`, migraciones 
 Cada cambio queda en el historial (`GET /incidentes/{id}/historial`, migración V9).
 Se pueden registrar y listar usuarios con rol y contraseña en hash BCrypt (`/usuarios`, migración V10).
 `POST /auth/login` entrega un JWT y las demás rutas lo exigen; cada rol (`ADMINISTRADOR`, `TECNICO`, `CONSULTA`) tiene sus permisos.
+Cada registro nuevo del historial guarda el nombre de quien hizo el cambio (migración V11).
+Cada incidente tiene fecha límite según su prioridad y se puede filtrar por vencidos (migración V12).
+`GET /informes/resumen` da el total de incidentes, por estado, por prioridad y los vencidos (sin migración nueva).
 
 - Comportamiento actual: `openspec/specs/`.
 - Casos de Postman: `docs/pruebas-postman.md` y la carpeta `postman`. Cada regla nueva agrega su caso.
 
 ## Pendiente
 - Aplicaciones y responsables.
-- Seguridad (JWT), un cambio a la vez: `autor-en-historial`.
-- SLA, avisos a Teams e informes.
+- Avisos a Teams.
 - Tablero en Angular.
 - Publicación en un servidor.
 

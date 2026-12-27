@@ -35,6 +35,8 @@ public class Incidente {
 
     private Instant fechaCierre;
 
+    private Instant fechaLimite;
+
     public Long getId() { return id; }
 
     public String getTitulo() { return titulo; }
@@ -62,6 +64,18 @@ public class Incidente {
 
     public Instant getFechaCierre() { return fechaCierre; }
     public void setFechaCierre(Instant fechaCierre) { this.fechaCierre = fechaCierre; }
+
+    public Instant getFechaLimite() { return fechaLimite; }
+    public void setFechaLimite(Instant fechaLimite) { this.fechaLimite = fechaLimite; }
+
+    // No se guarda: cambia solo con el paso del tiempo. Sale en el JSON como "vencido".
+    public boolean isVencido() {
+        if (fechaLimite == null) {
+            return false;
+        }
+        Instant referencia = estado == Estado.CERRADO ? fechaCierre : Instant.now();
+        return referencia.isAfter(fechaLimite);
+    }
 
     public Estado getEstado() { return estado; }
     public void setEstado(Estado estado) { this.estado = estado; }

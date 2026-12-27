@@ -39,6 +39,7 @@ Los datos se guardan en PostgreSQL y sobreviven a un reinicio. Las pruebas JUnit
 | `POST /servidores` | Registra un servidor con `nombre` y `clienteId` |
 | `GET /usuarios` | Lista los usuarios con su rol, ordenados por nombre de usuario |
 | `POST /usuarios` | Registra un usuario con `nombreUsuario`, `contrasena` y `rol` |
+| `GET /informes/resumen` | Total de incidentes, conteos por estado y por prioridad, y cuántos están vencidos |
 
 La lista de incidentes admite estos parámetros, que se pueden combinar:
 
@@ -46,6 +47,7 @@ La lista de incidentes admite estos parámetros, que se pueden combinar:
 |---|---|---|
 | `estado` | `ABIERTO`, `ASIGNADO` o `CERRADO` | Filtrar por estado |
 | `q` | `disco` | Buscar en el título y el servidor |
+| `vencidos` | `true` | Solo los incidentes fuera de plazo |
 | `pagina` y `tamano` | `pagina=0&tamano=20` | Dividir en páginas (tamaño máximo 100) |
 
 La cabecera `X-Total-Count` indica el total de resultados.
@@ -59,14 +61,19 @@ La cabecera `X-Total-Count` indica el total de resultados.
 - **Clientes:** el nombre es obligatorio, de 100 caracteres como máximo, y se guarda sin espacios al inicio ni al final. No se repite aunque cambien las mayúsculas; un índice único en PostgreSQL lo garantiza.
 - **Servidores:** pertenecen a un cliente que debe existir. El nombre sigue las mismas reglas y no se repite dentro del mismo cliente; dos clientes sí pueden usar el mismo.
 - **Incidentes y servidores:** un incidente nuevo necesita un servidor registrado. Los anteriores a esta regla se conservan con el nombre del servidor y sin `servidorId`.
-- **Historial:** se guarda un registro cada vez que un incidente se crea, se asigna o se cierra, en la misma transacción que el cambio. Los incidentes anteriores a esta regla empiezan sin registros.
+- **Historial:** se guarda un registro cada vez que un incidente se crea, se asigna o se cierra, en la misma transacción que el cambio, junto con el nombre de quien lo hizo. Los incidentes anteriores a esta regla empiezan sin registros, y los registros anteriores al autor quedan sin autor.
+- **Tiempos de atención:** cada incidente nuevo tiene una `fechaLimite` según su prioridad: ALTA 4 horas, MEDIA 24 y BAJA 72. Está `vencido` si sigue abierto pasado el plazo o se cerró después. Los incidentes anteriores no tienen plazo.
 - **Usuarios:** el nombre de usuario tiene 50 caracteres como máximo, se guarda en minúsculas y sin espacios al inicio ni al final, y no se repite. El rol es `ADMINISTRADOR`, `TECNICO` o `CONSULTA`.
 - **Contraseñas:** de 8 caracteres como mínimo y 72 bytes como máximo. Solo se guarda su hash BCrypt y ninguna respuesta las incluye.
 
 - **Inicio de sesión:** `POST /auth/login` devuelve un token JWT que vence en 1 hora. Las demás rutas, salvo la documentación, lo exigen en la cabecera `Authorization: Bearer <token>`.
 - **Primer administrador:** si no hay ninguno, al arrancar se crea `admin` con la contraseña de `ADMIN_PASSWORD`.
 
-- **Permisos por rol:** todos ven incidentes, historial, clientes y servidores; `ADMINISTRADOR` y `TECNICO` crean, asignan y cierran incidentes; solo `ADMINISTRADOR` registra clientes y servidores y usa `/usuarios`.
+- **Permisos por rol:** todos ven incidentes, historial, clientes, servidores y el resumen; `ADMINISTRADOR` y `TECNICO` crean, asignan y cierran incidentes; solo `ADMINISTRADOR` registra clientes y servidores y usa `/usuarios`.
+
+- **Autor del cambio:** cada registro nuevo del historial guarda el nombre de quien hizo el cambio, tomado de la sesión.
+
+- **Informes:** el resumen cuenta todos los estados y todas las prioridades, aunque algún conteo sea cero, y los calcula la base de datos en vez de traer los incidentes a memoria. Los `vencidos` del resumen usan la misma regla que el filtro de la lista.
 
 ## Errores
 Usan el formato Problem Details, con `status` y `detail`.
@@ -130,6 +137,18 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Hice yo, con pistas y revisión de la IA: las reglas por ruta, el convertidor del rol, la respuesta 403 y las pruebas JUnit; también ejecuté las pruebas en Postman.
 - Hizo la IA: la propuesta de OpenSpec, los casos de Postman y esta documentación.
 
+**Autor en el historial**
+- Hice yo, con pistas y revisión de la IA: la migración, la entidad, el DTO, los cambios del servicio y el controlador, y la prueba JUnit; también ejecuté las pruebas en Postman.
+- Hizo la IA: la propuesta de OpenSpec, el caso de Postman y esta documentación.
+
+**Tiempos de atención**
+- Hice yo, con pistas y revisión de la IA: el plazo en `Prioridad`, la migración, el campo en la entidad, la fecha límite al crear, el campo `vencido`, el filtro y las pruebas JUnit; también ejecuté las pruebas en Postman.
+- Hizo la IA: la propuesta de OpenSpec, los casos de Postman y esta documentación.
+
+**Informes**
+- Hice yo, con pistas y revisión de la IA: las consultas de conteo, el DTO, el servicio, el controlador, la regla de acceso y la prueba JUnit; también ejecuté las pruebas en Postman.
+- Hizo la IA: la propuesta de OpenSpec, los casos de Postman y esta documentación.
+
 ## Qué aprendí
 - El puerto 8080 queda ocupado si ejecuto la aplicación dos veces.
 - El Maven del proyecto no era compatible con mi IntelliJ; usé el incluido (Bundled).
@@ -153,8 +172,11 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Un JWT no es secreto: su contenido se puede leer solo con decodificar Base64, sin ninguna clave. Lo que protege al token no es que esté oculto, sino su firma: solo el servidor conoce `JWT_SECRET`, así que nadie puede fabricar un token válido ni alterar uno existente sin que la firma deje de coincidir. Por eso el login responde con el mismo mensaje y el mismo 401 tanto si el usuario no existe como si la contraseña está mal: si fueran distintos, alguien podría usar el login para adivinar, uno por uno, qué nombres de usuario existen.
 - La diferencia entre 401 y 403: el 401 es cuando el servidor todavía no sabe quién soy (no mandé token, o el token es inválido o ya expiró); el 403 es cuando el servidor ya sabe perfectamente quién soy, pero mi rol no tiene permiso para esa acción puntual. Por eso CONSULTA recibe 403 al intentar crear un incidente: el token es válido y la autenticación pasó sin problema, solo que ese rol no alcanza para esa ruta.
 
+- Por qué `fechaLimite` se guarda y `vencido` no: `fechaLimite` queda fija desde que se crea el incidente, y hace falta guardarla para poder compararla en la consulta del filtro (`GET /incidentes?vencidos=true`), que la base de datos resuelve en SQL. `vencido`, en cambio, no es un hecho del pasado sino del instante en que se pregunta: un incidente abierto puede estar sin vencer ahora y vencido una hora después, sin que nadie lo haya tocado. Guardarlo obligaría a actualizarlo con un proceso aparte (y quedaría desactualizado entre una corrida y otra); calcularlo cada vez, comparando contra `Instant.now()` (o contra `fechaCierre` si ya se cerró), garantiza que siempre está al día.
+
+- Por qué el resumen no usa un `group by`: un `group by prioridad` solo devuelve una fila por cada valor que ya existe en la tabla, así que una prioridad sin ningún incidente (por ejemplo BAJA, si todavía no hay ninguno) desaparecería en vez de salir en cero. Contar cada valor del enum por separado (`countByEstado`, `countByPrioridad`) sí garantiza que los tres estados y las tres prioridades aparezcan siempre, aunque su conteo sea cero.
+
 ## Próximos pasos
-1. Autor de cada cambio en el historial.
-2. Tiempos de atención, avisos a Teams e informes.
-3. Tablero en Angular.
-4. Publicación en un servidor.
+1. Avisos a Teams.
+2. Tablero en Angular.
+3. Publicación en un servidor.

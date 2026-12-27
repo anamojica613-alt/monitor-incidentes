@@ -39,3 +39,14 @@ El sistema MUST devolver el historial de un incidente del cambio más antiguo al
 #### Scenario: No existe
 - **WHEN** el id no corresponde a ningún incidente
 - **THEN** responde 404 en formato Problem Details
+
+### Requirement: Autor de cada cambio
+El sistema MUST guardar en cada registro nuevo del historial el nombre del usuario que hizo el cambio.
+
+#### Scenario: Cambio con sesión
+- **WHEN** el usuario "laura" asigna un incidente y se consulta su historial
+- **THEN** ese registro tiene autor "laura"
+
+#### Scenario: Registro anterior
+- **WHEN** se consulta un registro creado antes de este cambio
+- **THEN** su autor está vacío

@@ -39,6 +39,10 @@
     {
       "key": "idRol",
       "value": ""
+    },
+    {
+      "key": "idPlazo",
+      "value": ""
     }
   ],
   "event": [
@@ -2506,6 +2510,188 @@
             "exec": [
               "pm.test(\"Código 403\", () => pm.response.to.have.status(403));",
               "pm.test(\"Problem Details\", () => pm.expect(pm.response.json().detail).to.eql(\"No tiene permiso para esta acción\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P82 El historial trae el autor",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes/{{idHist}}/historial",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "const h = pm.response.json();",
+              "pm.test(\"El primer registro tiene autor admin\", () => pm.expect(h[0].autor).to.eql(\"admin\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P83 Un incidente de prioridad alta vence en 4 horas",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/incidentes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"titulo\": \"Portal caido {{corrida}}\", \"servidorId\": {{idSrvA}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"idPlazo\", pm.response.json().id);",
+              "pm.test(\"Plazo de 4 horas y sin vencer\", () => { const i = pm.response.json(); pm.expect((Date.parse(i.fechaLimite) - Date.parse(i.fechaCreacion)) / 3600000).to.be.closeTo(4, 0.001); pm.expect(i.vencido).to.eql(false); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P84 El historial guarda quién hizo el cambio",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes/{{idPlazo}}/historial",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Autor admin\", () => pm.expect(pm.response.json()[0].autor).to.eql(\"admin\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P85 Cerrado a tiempo no está vencido",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/incidentes/{{idPlazo}}/cerrar",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"No vencido\", () => pm.expect(pm.response.json().vencido).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P86 Filtrar los vencidos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes?vencidos=true&tamano=100",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Todos vencidos\", () => pm.response.json().forEach(i => pm.expect(i.vencido).to.eql(true)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P87 Valor inválido en el filtro",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes?vencidos=quizas",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P88 El resumen cuenta los incidentes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/informes/resumen",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"El total coincide con la suma por estado\", () => pm.expect(r.porEstado.ABIERTO + r.porEstado.ASIGNADO + r.porEstado.CERRADO).to.eql(r.total));",
+              "pm.test(\"El total coincide con la suma por prioridad\", () => pm.expect(r.porPrioridad.BAJA + r.porPrioridad.MEDIA + r.porPrioridad.ALTA).to.eql(r.total));",
+              "pm.test(\"Los vencidos no superan el total\", () => pm.expect(r.vencidos).to.be.at.most(r.total));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P89 Consulta ve el resumen",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/informes/resumen",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenConsulta}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));"
             ]
           }
         }

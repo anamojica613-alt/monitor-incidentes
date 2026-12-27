@@ -28,15 +28,15 @@ public class IncidenteService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Incidente> listar(Estado estado, String q, int pagina, int tamano) {
+    public Page<Incidente> listar(Estado estado, String q, boolean vencidos, int pagina, int tamano) {
         if (pagina < 0 || tamano < 1 || tamano > 100) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "La página no puede ser negativa y el tamaño va de 1 a 100");
         }
-        return repositorio.buscar(estado, q.strip(), PageRequest.of(pagina, tamano));
+        return repositorio.buscar(estado, q.strip(), vencidos, ahora(), PageRequest.of(pagina, tamano));
     }
 
-    public Incidente crear(NuevoIncidente datos) {
+    public Incidente crear(NuevoIncidente datos, String autor) {
         String titulo = datos.titulo().strip();
         Servidor servidor = servidores.findById(datos.servidorId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "El servidor no existe"));
@@ -50,6 +50,7 @@ public class IncidenteService {
         incidente.setServidorRegistrado(servidor);
         incidente.setPrioridad(Prioridad.segunTitulo(titulo));
         incidente.setFechaCreacion(ahora());
+        incidente.setFechaLimite(incidente.getFechaCreacion().plus(incidente.getPrioridad().getPlazo()));
         Incidente guardado;
         try {
             // saveAndFlush obliga a enviar el INSERT ya, dentro de este try.
@@ -61,11 +62,11 @@ public class IncidenteService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un incidente sin cerrar igual");
         }
         // Recién aquí existe de verdad el incidente, con su id.
-        registrar(guardado, Accion.CREADO, null);
+        registrar(guardado, Accion.CREADO, null, autor);
         return guardado;
     }
 
-    public Incidente asignar(Long id, String responsable) {
+    public Incidente asignar(Long id, String responsable, String autor) {
         if (responsable.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El responsable es obligatorio");
         }
@@ -73,16 +74,16 @@ public class IncidenteService {
         incidente.setResponsable(responsable);
         incidente.setEstado(Estado.ASIGNADO);
         Incidente guardado = repositorio.save(incidente);
-        registrar(guardado, Accion.ASIGNADO, responsable);
+        registrar(guardado, Accion.ASIGNADO, responsable, autor);
         return guardado;
     }
 
-    public Incidente cerrar(Long id) {
+    public Incidente cerrar(Long id, String autor) {
         Incidente incidente = buscarSinCerrar(id);
         incidente.setEstado(Estado.CERRADO);
         incidente.setFechaCierre(ahora());
         Incidente guardado = repositorio.save(incidente);
-        registrar(guardado, Accion.CERRADO, null);
+        registrar(guardado, Accion.CERRADO, null, autor);
         return guardado;
     }
 
@@ -92,16 +93,17 @@ public class IncidenteService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe");
         }
         return historiales.findByIncidenteIdOrderByFechaAscIdAsc(id).stream()
-                .map(h -> new CambioRespuesta(h.getAccion(), h.getDetalle(), h.getFecha()))
+                .map(h -> new CambioRespuesta(h.getAccion(), h.getDetalle(), h.getFecha(), h.getAutor()))
                 .toList();
     }
 
     // El detalle solo se usa al asignar (ahí guarda el responsable); crear y cerrar van sin detalle.
-    private void registrar(Incidente incidente, Accion accion, String detalle) {
+    private void registrar(Incidente incidente, Accion accion, String detalle, String autor) {
         HistorialIncidente cambio = new HistorialIncidente();
         cambio.setIncidente(incidente);
         cambio.setAccion(accion);
         cambio.setDetalle(detalle);
+        cambio.setAutor(autor);
         cambio.setFecha(ahora());
         historiales.save(cambio);
     }

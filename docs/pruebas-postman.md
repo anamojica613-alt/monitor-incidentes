@@ -23,14 +23,16 @@ Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan
 | Clientes | Registrar y listar clientes, sin nombres repetidos | P27, P28, P29, P30, P31, P32, P33 |
 | Servidores | Servidores de cada cliente, sin repetir nombre en el mismo | P34, P35, P36, P37, P38, P39, P40 |
 | Vínculo | Incidentes sobre servidores registrados | P41, P42, P43, P44 |
-| Historial | Registro de cada cambio de un incidente | P45, P46, P47, P48, P49, P50, P51 |
+| Historial | Registro de cada cambio de un incidente, con su autor | P45, P46, P47, P48, P49, P50, P51, P82 |
 | Usuarios | Registrar y listar usuarios sin exponer contraseñas | P52, P53, P54, P55, P56, P57, P58, P59 |
 | Autenticación | Inicio de sesión, token y rutas protegidas | P60, P61, P62, P63, P64, P65, P66, P67 |
 | Permisos | Qué puede hacer cada rol | P68, P69, P70, P71, P72, P73, P74, P75, P76, P77, P78, P79, P80, P81 |
+| Tiempos de atención | Fecha límite, vencidos y autor del historial (P84) | P83, P84, P85, P86, P87 |
+| Informes | Resumen de incidentes por estado, prioridad y vencidos | P88, P89 |
 
 ## Casos
 
-La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. Toda la colección (P01 a P59, 62 peticiones contando la preparación) se volvió a ejecutar en Postman el 2026-12-25, con la `V9` y la `V10` aplicadas. Se incluyen los casos de historial (P45 a P51) y los de usuarios (P52 a P59), que crean el primer registro real en la tabla `usuario` de PostgreSQL. El 2026-12-26, ya con el inicio de sesión, se volvió a ejecutar en Postman, incluidos S00 y los casos de autenticación (P60 a P67). Los casos de permisos (P68 a P81) se ejecutaron el 2026-12-26 con toda la colección, en verde. También se confirmó que un incidente anterior a esta migración devuelve un historial vacío (`[]`).
+La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. Toda la colección (P01 a P59, 62 peticiones contando la preparación) se volvió a ejecutar en Postman el 2026-12-25, con la `V9` y la `V10` aplicadas. Se incluyen los casos de historial (P45 a P51) y los de usuarios (P52 a P59), que crean el primer registro real en la tabla `usuario` de PostgreSQL. El 2026-12-26, ya con el inicio de sesión, se volvió a ejecutar en Postman, incluidos S00 y los casos de autenticación (P60 a P67). Los casos de permisos (P68 a P81) se ejecutaron el 2026-12-26 con toda la colección, en verde. Los casos P83 a P87 se ejecutaron el 2026-12-26 con el `V12` aplicado, en verde. Los casos P88 y P89 (resumen) se ejecutaron el 2026-12-26, en verde: el total coincide con la suma por estado y por prioridad, y Consulta también lo ve. También se confirmó que un incidente anterior a esta migración devuelve un historial vacío (`[]`). El caso de autor (P82) se ejecutó el 2026-12-26: el historial del incidente creado devuelve autor=`admin`.
 
 | Caso | Categoría | Descripción | Petición | Datos | Esperado | Verificado | Postman |
 |---|---|---|---|---|---|---|---|
@@ -115,5 +117,13 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P79 | Permisos | Técnico no registra clientes | `POST /clientes` | — | 403 | — | Verde |
 | P80 | Permisos | Técnico no registra servidores | `POST /servidores` | — | 403 | — | Verde |
 | P81 | Permisos | Técnico no ve los usuarios | `GET /usuarios` | — | 403 | — | Verde |
+| P82 | Historial | El historial trae el autor | `GET /incidentes/{{idHist}}/historial` | — | 200, autor=`admin` | — | Verde |
+| P83 | Tiempos de atención | Un incidente de prioridad alta vence en 4 horas | `POST /incidentes` | titulo con `caido` | 201, fechaLimite = creación + 4 h, vencido falso | — | Verde |
+| P84 | Historial | El historial guarda quién hizo el cambio | `GET /incidentes/{{idPlazo}}/historial` | — | 200, autor `admin` | — | Verde |
+| P85 | Tiempos de atención | Cerrado a tiempo no está vencido | `PUT /incidentes/{{idPlazo}}/cerrar` | — | 200, vencido falso | — | Verde |
+| P86 | Tiempos de atención | Filtrar los vencidos | `GET /incidentes?vencidos=true&tamano=100` | — | 200, solo vencidos | — | Verde |
+| P87 | Tiempos de atención | Valor inválido en el filtro | `GET /incidentes?vencidos=quizas` | — | 400 | — | Verde |
+| P88 | Informes | El resumen cuenta los incidentes | `GET /informes/resumen` | — | 200, total = suma por estado = suma por prioridad | — | Verde |
+| P89 | Informes | Consulta ve el resumen | `GET /informes/resumen` | — | 200 | — | Verde |
 
 A cada `servidor` y `nombre` de cliente, servidor o usuario la colección le agrega un número distinto en cada ejecución.

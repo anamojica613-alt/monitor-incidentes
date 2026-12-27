@@ -4,6 +4,8 @@ import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -11,6 +13,10 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -295,6 +301,16 @@ class IncidenteApiTest {
     }
 
     @Test
+    @WithMockUser(username = "laura", roles = "ADMINISTRADOR")
+    void elAutorQuedaRegistradoConQuienHizoLaSesion() throws Exception {
+        long id = crearYObtenerId(disco());
+
+        mvc.perform(get("/incidentes/{id}/historial", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].autor").value("laura"));
+    }
+
+    @Test
     void asignarDosVecesYCerrarDejaCuatroRegistrosEnOrden() throws Exception {
         long id = crearYObtenerId(disco());
         mvc.perform(put("/incidentes/{id}/asignar", id).param("responsable", "Laura"))
@@ -331,6 +347,88 @@ class IncidenteApiTest {
         mvc.perform(get("/incidentes/{id}/historial", id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    // Tiempos de atención
+
+    @ParameterizedTest
+    @CsvSource({"Correo caido, 4", "Disco lleno, 24", "Impresora lenta, 72"})
+    void laFechaLimiteDependeDeLaPrioridad(String titulo, long horas) throws Exception {
+        long id = crearYObtenerId("""
+                {"titulo": "%s", "servidorId": %d}
+                """.formatted(titulo, servidorId));
+
+        Incidente incidente = repositorio.findById(id).orElseThrow();
+        assertEquals(Duration.ofHours(horas),
+                Duration.between(incidente.getFechaCreacion(), incidente.getFechaLimite()));
+    }
+
+    @Test
+    void unAbiertoFueraDePlazoEstaVencido() throws Exception {
+        crear(disco()).andExpect(jsonPath("$.vencido").value(false));
+        long id = repositorio.findAll().getFirst().getId();
+        ponerFechaLimite(id, haceHoras(1));
+
+        mvc.perform(get("/incidentes"))
+                .andExpect(jsonPath("$[0].vencido").value(true));
+    }
+
+    // Las dos fechas quedan en el pasado: si se comparara con la hora actual, fallaría.
+    @Test
+    void unCerradoATiempoNoEstaVencidoAunquePaseElTiempo() throws Exception {
+        long id = crearYObtenerId(disco());
+        mvc.perform(put("/incidentes/{id}/cerrar", id)).andExpect(status().isOk());
+        Incidente incidente = repositorio.findById(id).orElseThrow();
+        incidente.setFechaCierre(haceHoras(2));
+        incidente.setFechaLimite(haceHoras(1));
+        repositorio.save(incidente);
+
+        mvc.perform(get("/incidentes"))
+                .andExpect(jsonPath("$[0].vencido").value(false));
+        mvc.perform(get("/incidentes").param("vencidos", "true"))
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void unIncidenteSinFechaLimiteNoEstaVencido() throws Exception {
+        long id = crearYObtenerId(disco());
+        ponerFechaLimite(id, null);
+
+        mvc.perform(get("/incidentes"))
+                .andExpect(jsonPath("$[0].vencido").value(false));
+        mvc.perform(get("/incidentes").param("vencidos", "true"))
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void elFiltroDevuelveSoloLosVencidosAbiertosOCerradosTarde() throws Exception {
+        long cerradoTarde = crearYObtenerId(disco());
+        ponerFechaLimite(cerradoTarde, haceHoras(1));
+        mvc.perform(put("/incidentes/{id}/cerrar", cerradoTarde)).andExpect(status().isOk());
+        long abiertoTarde = crearYObtenerId(disco());
+        ponerFechaLimite(abiertoTarde, haceHoras(1));
+        crearYObtenerId("""
+                {"titulo": "Correo caido", "servidorId": %d}
+                """.formatted(servidorId));
+
+        mvc.perform(get("/incidentes").param("vencidos", "true").param("tamano", "1"))
+                .andExpect(jsonPath("$[0].id").value(cerradoTarde))
+                .andExpect(header().string("X-Total-Count", "2"));
+        mvc.perform(get("/incidentes").param("vencidos", "true").param("estado", "ABIERTO"))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(abiertoTarde));
+        mvc.perform(get("/incidentes"))
+                .andExpect(jsonPath("$.length()").value(3));
+    }
+
+    private static Instant haceHoras(long horas) {
+        return Instant.now().minus(horas, ChronoUnit.HOURS);
+    }
+
+    private void ponerFechaLimite(long id, Instant fechaLimite) {
+        Incidente incidente = repositorio.findById(id).orElseThrow();
+        incidente.setFechaLimite(fechaLimite);
+        repositorio.save(incidente);
     }
 
     private long crearCliente(String nombre) {
