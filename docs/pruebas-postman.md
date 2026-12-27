@@ -30,6 +30,7 @@ Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan
 | Tiempos de atención | Fecha límite, vencidos y autor del historial (P84) | P83, P84, P85, P86, P87 |
 | Informes | Resumen de incidentes por estado, prioridad y vencidos | P88, P89 |
 | Aplicaciones y responsables | Registrar aplicaciones con dueño, y vincularlas a un incidente | P90, P91, P92, P93, P94, P95, P96, P97, P98, P99, P100, P101, P102, P103, P104, P105 |
+| Avisos | Aviso a Discord de un incidente grave (manual) | P106 |
 
 ## Casos
 
@@ -142,5 +143,6 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P103 | Aplicaciones y responsables | Incidente con aplicación de otro servidor | `POST /incidentes` | servidorId=`srv-a`, aplicacionId=app P97 (de `srv-b`) | 400, "La aplicación no es de ese servidor" | 2026-12-27 | Verde |
 | P104 | Aplicaciones y responsables | Incidente con aplicación que no existe | `POST /incidentes` | aplicacionId=`999999` | 400, "La aplicación no existe" | 2026-12-27 | Verde |
 | P105 | Aplicaciones y responsables | Incidente sin aplicación sigue funcionando | `POST /incidentes` | sin aplicacionId | 201, aplicacionId vacío | 2026-12-27 | Verde |
+| P106 | Avisos | Un incidente ALTA avisa en Discord (comprobación manual) | `POST /incidentes` | título que da prioridad ALTA, con `AVISOS_WEBHOOK_URL` configurada | 201 y llega el mensaje al canal | — | Aviso recibido |
 
 A cada `servidor` y `nombre` de cliente, servidor o usuario la colección le agrega un número distinto en cada ejecución.

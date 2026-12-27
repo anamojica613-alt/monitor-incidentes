@@ -10,7 +10,7 @@ Registrar, asignar y cerrar incidentes, con prioridad automática, control de du
 
 ## Ejecutar con Docker
 1. Instala Docker Desktop.
-2. Crea un archivo `.env` en la raíz con `DB_PASSWORD=`, `JWT_SECRET=` (una clave al azar de 32 bytes o más) y `ADMIN_PASSWORD=` (de 8 caracteres como mínimo).
+2. Crea un archivo `.env` en la raíz con `DB_PASSWORD=`, `JWT_SECRET=` (una clave al azar de 32 bytes o más), `ADMIN_PASSWORD=` (de 8 caracteres como mínimo) y, si quieres avisos de incidentes graves en Discord, `AVISOS_WEBHOOK_URL=` (si se deja vacía, no se envía nada).
 3. Ejecuta `docker compose up --build`.
 4. Abre http://localhost:8080/swagger-ui.html
 
@@ -78,6 +78,7 @@ La cabecera `X-Total-Count` indica el total de resultados.
 - **Informes:** el resumen cuenta todos los estados y todas las prioridades, aunque algún conteo sea cero, y los calcula la base de datos en vez de traer los incidentes a memoria. Los `vencidos` del resumen usan la misma regla que el filtro de la lista.
 
 - **Aplicaciones y responsables:** una aplicación pertenece a un servidor que debe existir, y tiene un responsable (`TECNICO` o `ADMINISTRADOR`, nunca `CONSULTA`) que también debe existir. Su nombre no se repite dentro del mismo servidor, sin importar las mayúsculas, pero sí puede repetirse en servidores distintos. Solo `ADMINISTRADOR` registra aplicaciones; todos los roles las listan. Un incidente puede indicar opcionalmente una `aplicacionId`, que debe pertenecer al mismo servidor del incidente.
+- **Avisos a Discord:** al crear un incidente de prioridad ALTA, se envía un aviso al canal de Discord configurado en `AVISOS_WEBHOOK_URL` (título, prioridad, servidor y cliente). Si la variable está vacía, o la prioridad no es ALTA, no se envía nada. Si Discord no responde, el incidente se crea igual: el fallo solo queda en el log, sin la dirección del webhook.
 
 ## Errores
 Usan el formato Problem Details, con `status` y `detail`.
@@ -157,6 +158,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Hice yo, con pistas y revisión de la IA: las migraciones, la entidad y el repositorio, los DTO, el servicio, el controlador, la regla de acceso y las pruebas JUnit; también ejecuté las pruebas en Postman.
 - Hizo la IA: la propuesta de OpenSpec, los casos de Postman y esta documentación.
 
+**Avisos a Discord**
+- Hizo la IA: la propuesta de OpenSpec, el componente que envía el aviso, el evento que lo dispara, sus pruebas JUnit y esta documentación.
+- También me encargué de: aprobar el diseño, crear el webhook en Discord y confirmar que el aviso llega.
+
 ## Qué aprendí
 - El puerto 8080 queda ocupado si ejecuto la aplicación dos veces.
 - El Maven del proyecto no era compatible con mi IntelliJ; usé el incluido (Bundled).
@@ -187,8 +192,9 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - El índice único de aplicación es sobre dos columnas (`servidor_id, lower(nombre)`), no sobre una sola: así el mismo nombre no se repite dentro de un servidor, pero sí puede repetirse en otro, porque la base compara la pareja completa, no cada columna por separado.
 - La llave foránea de `responsable_id` hacia `usuario` solo le garantiza a la base que ese id exista; no sabe nada de roles. Que el responsable no pueda ser `CONSULTA` es una regla de negocio y por eso vive en el servicio, no en la migración: la base de datos protege la integridad referencial, pero las reglas de dominio las valida el código.
 - Por qué `saveAndFlush` también hizo falta aquí: sin forzar el INSERT dentro del `try`, el error de nombre repetido (que solo el índice único detecta, no la comprobación `existsBy...` si dos peticiones llegan casi al mismo tiempo) aparecería después, cuando Spring ya cerró el método, y el `catch` nunca lo alcanzaría.
+- `@TransactionalEventListener(phase = AFTER_COMMIT)` atiende el evento cuando la transacción ya cerró, y con ella la sesión de Hibernate: si el evento llevara la entidad `Servidor`, leer su `cliente` (una relación perezosa) lanzaría `LazyInitializationException`. Por eso `IncidenteCreado` solo lleva valores ya resueltos (`String`, `Long`, `Prioridad`), nunca una entidad.
+- Un error que no se vio al escribir el código sino al correr la prueba: `MockRestServiceServer.bindTo(builder)` instala su propia fábrica de peticiones en ese builder; si el componente luego llama `.requestFactory(...)` en el mismo builder para poner un timeout, se la pisa, y la prueba termina llamando a Discord de verdad. La solución fue mover los timeouts a `spring.http.clients.*` en `application.properties`, para no tocar el builder en el componente.
 
 ## Próximos pasos
-1. Avisos a Discord.
-2. Tablero en Angular.
-3. Publicación en un servidor.
+1. Tablero en Angular.
+2. Publicación en un servidor.

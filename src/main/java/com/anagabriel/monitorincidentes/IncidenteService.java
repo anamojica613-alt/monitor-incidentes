@@ -1,6 +1,7 @@
 package com.anagabriel.monitorincidentes;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -20,13 +21,16 @@ public class IncidenteService {
     private final ServidorRepository servidores;
     private final AplicacionRepository aplicaciones;
     private final HistorialIncidenteRepository historiales;
+    private final ApplicationEventPublisher eventos;
 
     public IncidenteService(IncidenteRepository repositorio, ServidorRepository servidores,
-                             AplicacionRepository aplicaciones, HistorialIncidenteRepository historiales) {
+                             AplicacionRepository aplicaciones, HistorialIncidenteRepository historiales,
+                             ApplicationEventPublisher eventos) {
         this.repositorio = repositorio;
         this.servidores = servidores;
         this.aplicaciones = aplicaciones;
         this.historiales = historiales;
+        this.eventos = eventos;
     }
 
     @Transactional(readOnly = true)
@@ -73,6 +77,10 @@ public class IncidenteService {
         }
         // Recién aquí existe de verdad el incidente, con su id.
         registrar(guardado, Accion.CREADO, null, autor);
+        // El cliente es una relación perezosa: se resuelve aquí, todavía dentro de la transacción,
+        // porque el aviso se atiende después del commit, cuando ya no se puede cargar.
+        eventos.publishEvent(new IncidenteCreado(guardado.getId(), guardado.getTitulo(), guardado.getPrioridad(),
+                servidor.getNombre(), servidor.getCliente().getNombre()));
         return guardado;
     }
 

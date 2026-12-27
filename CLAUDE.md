@@ -34,12 +34,12 @@ Cada registro nuevo del historial guarda el nombre de quien hizo el cambio (migr
 Cada incidente tiene fecha límite según su prioridad y se puede filtrar por vencidos (migración V12).
 `GET /informes/resumen` da el total de incidentes, por estado, por prioridad y los vencidos (sin migración nueva).
 Se pueden registrar y listar aplicaciones, con un servidor y un responsable (`TECNICO` o `ADMINISTRADOR`) que deben existir, y cada incidente puede indicar opcionalmente a cuál pertenece (`/aplicaciones`, migraciones V13, V14 y V15).
+Al crear un incidente de prioridad ALTA se avisa en un canal de Discord (`AVISOS_WEBHOOK_URL`), después del commit y sin bloquear la petición; si falla, el incidente se crea igual y solo queda un registro en el log.
 
 - Comportamiento actual: `openspec/specs/`.
 - Casos de Postman: `docs/pruebas-postman.md` y la carpeta `postman`. Cada regla nueva agrega su caso.
 
 ## Pendiente
-- Avisos a Discord.
 - Tablero en Angular.
 - Publicación en un servidor.
 
