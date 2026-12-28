@@ -77,6 +77,11 @@ public class SeguridadConfig {
                 .authorizeHttpRequests(peticiones -> peticiones
                         .requestMatchers("/auth/login", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**")
                         .permitAll()
+                        // Página del tablero (Angular) y sus archivos estáticos: sin token, como cualquier
+                        // página pública; las llamadas que hace esa página a la API sí piden token aparte.
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/favicon.ico", "/*.js", "/*.css",
+                                "/login", "/resumen", "/lista")
+                        .permitAll()
                         // Ver incidentes, historial, clientes, servidores, aplicaciones y el resumen: los tres roles.
                         .requestMatchers(HttpMethod.GET, "/incidentes/**", "/clientes", "/servidores", "/informes/**", "/aplicaciones")
                         .hasAnyRole("ADMINISTRADOR", "TECNICO", "CONSULTA")
