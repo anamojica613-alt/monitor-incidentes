@@ -1,5 +1,7 @@
 # Monitor de Incidentes
 
+[![Pruebas](https://github.com/anamojica613-alt/monitor-incidentes/actions/workflows/pruebas.yml/badge.svg)](https://github.com/anamojica613-alt/monitor-incidentes/actions/workflows/pruebas.yml)
+
 Cuando un servidor falla, hay que saber quién lo atiende, cuánto tiempo queda y qué se hizo. Esta aplicación registra incidentes de servidores, les pone prioridad y plazo, controla quién puede hacer qué y guarda la historia de cada cambio.
 
 API REST en Java con Spring Boot y un tablero en Angular. Proyecto de portafolio con datos inventados.
