@@ -81,3 +81,58 @@ tr.vencido td {
 .lista .error {
   color: #b91c1c;
 }
+
+.sla {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 7rem;
+}
+
+.sla-pista {
+  width: 100%;
+  height: 0.4rem;
+  background: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.sla-relleno {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.sla-texto {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.sla-ok .sla-relleno {
+  background: #16a34a;
+}
+.sla-ok .sla-texto {
+  color: #15803d;
+}
+
+.sla-alerta .sla-relleno {
+  background: #d97706;
+}
+.sla-alerta .sla-texto {
+  color: #b45309;
+}
+
+.sla-vencido .sla-relleno {
+  background: #b91c1c;
+  width: 100% !important;
+}
+.sla-vencido .sla-texto {
+  color: #b91c1c;
+}
+
+.sla-cerrado .sla-relleno {
+  background: #9ca3af;
+}
+.sla-cerrado .sla-texto {
+  color: #6b7280;
+}

@@ -38,7 +38,7 @@
           <th>Prioridad</th>
           <th>Estado</th>
           <th>Responsable</th>
-          <th>Vencido</th>
+          <th>SLA</th>
         </tr>
       </thead>
       <tbody>
@@ -49,7 +49,28 @@
             <td>{{ incidente.prioridad }}</td>
             <td>{{ incidente.estado }}</td>
             <td>{{ incidente.responsable ?? '—' }}</td>
-            <td>{{ incidente.vencido ? 'Sí' : 'No' }}</td>
+            <td>
+              @if (porcentajeSla(incidente) !== null) {
+                <div [class]="'sla sla-' + estadoSla(incidente)" title="{{ porcentajeSla(incidente)?.toFixed(0) }}% del plazo consumido">
+                  <div class="sla-pista">
+                    <div class="sla-relleno" [style.width.%]="porcentajeSla(incidente)"></div>
+                  </div>
+                  <span class="sla-texto">
+                    @if (estadoSla(incidente) === 'cerrado') {
+                      Cerrado
+                    } @else if (estadoSla(incidente) === 'vencido') {
+                      ¡Vencido!
+                    } @else if (estadoSla(incidente) === 'alerta') {
+                      Por vencer
+                    } @else {
+                      {{ porcentajeSla(incidente)?.toFixed(0) }}%
+                    }
+                  </span>
+                </div>
+              } @else {
+                <span>—</span>
+              }
+            </td>
           </tr>
         } @empty {
           <tr>

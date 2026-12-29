@@ -5,6 +5,18 @@ Proyecto de portafolio con datos inventados.
 
 **Tecnologías:** Java 21, Spring Boot 4, Spring Data JPA, PostgreSQL, Flyway, H2 (en las pruebas), BCrypt, Spring Security con JWT, Maven, JUnit, Swagger y OpenSpec.
 
+## Demo en vivo
+
+La API y el tablero (Angular) están desplegados en Render: **https://monitor-incidentes.onrender.com**
+
+Para entrar como visitante, con una cuenta de solo lectura (no puede crear, asignar ni cerrar incidentes):
+- Usuario: `demo`
+- Contraseña: demo1234
+
+(Esta cuenta tiene el rol `CONSULTA`, pensado justo para que cualquiera pueda ver el tablero sin poder cambiar datos.)
+
+Nota: usa el plan gratis de Render, así que si nadie la visita por un rato se "duerme"; el primer ingreso después de eso puede tardar hasta 50 segundos en responder.
+
 ## Versión 1.0
 Registrar, asignar y cerrar incidentes, con prioridad automática, control de duplicados, filtro, búsqueda, páginas, PostgreSQL con Flyway, Swagger, pruebas y Docker. Lo que queda para después está en "Próximos pasos".
 
