@@ -18,8 +18,8 @@ El sistema MUST guardar un registro con la acción y la fecha cada vez que un in
 - **THEN** el historial conserva dos registros ASIGNADO, con "Laura" y "Camila" como detalle
 
 #### Scenario: Al cerrar
-- **WHEN** se cierra el incidente
-- **THEN** el historial agrega un registro CERRADO
+- **WHEN** se cierra el incidente con una solución
+- **THEN** el historial agrega un registro CERRADO con la solución como detalle
 
 #### Scenario: Operación rechazada
 - **WHEN** una petición responde 400, 404 o 409

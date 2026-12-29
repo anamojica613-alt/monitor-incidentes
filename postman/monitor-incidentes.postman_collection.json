@@ -355,7 +355,7 @@
       "name": "P06 Cerrar (guarda la fecha de cierre)",
       "request": {
         "method": "PUT",
-        "url": "{{baseUrl}}/incidentes/{{idDisco}}/cerrar",
+        "url": "{{baseUrl}}/incidentes/{{idDisco}}/cerrar?solucion=Disco%20liberado",
         "header": []
       },
       "event": [
@@ -686,7 +686,7 @@
       "name": "P17 Cerrar un incidente ya cerrado",
       "request": {
         "method": "PUT",
-        "url": "{{baseUrl}}/incidentes/{{idDisco}}/cerrar",
+        "url": "{{baseUrl}}/incidentes/{{idDisco}}/cerrar?solucion=Disco%20liberado",
         "header": []
       },
       "event": [
@@ -725,7 +725,7 @@
       "name": "P19 Incidente que no existe",
       "request": {
         "method": "PUT",
-        "url": "{{baseUrl}}/incidentes/999999/cerrar",
+        "url": "{{baseUrl}}/incidentes/999999/cerrar?solucion=Disco%20liberado",
         "header": []
       },
       "event": [
@@ -1534,7 +1534,7 @@
       "name": "P48 Cerrar el incidente",
       "request": {
         "method": "PUT",
-        "url": "{{baseUrl}}/incidentes/{{idHist}}/cerrar",
+        "url": "{{baseUrl}}/incidentes/{{idHist}}/cerrar?solucion=Disco%20liberado",
         "header": []
       },
       "event": [
@@ -1553,7 +1553,7 @@
       "name": "P49 Cierre repetido",
       "request": {
         "method": "PUT",
-        "url": "{{baseUrl}}/incidentes/{{idHist}}/cerrar",
+        "url": "{{baseUrl}}/incidentes/{{idHist}}/cerrar?solucion=Disco%20liberado",
         "header": []
       },
       "event": [
@@ -2323,7 +2323,7 @@
       "name": "P76 Consulta no cierra",
       "request": {
         "method": "PUT",
-        "url": "{{baseUrl}}/incidentes/{{idRol}}/cerrar",
+        "url": "{{baseUrl}}/incidentes/{{idRol}}/cerrar?solucion=Disco%20liberado",
         "header": [],
         "auth": {
           "type": "bearer",
@@ -2353,7 +2353,7 @@
       "name": "P77 Técnico cierra",
       "request": {
         "method": "PUT",
-        "url": "{{baseUrl}}/incidentes/{{idRol}}/cerrar",
+        "url": "{{baseUrl}}/incidentes/{{idRol}}/cerrar?solucion=Disco%20liberado",
         "header": [],
         "auth": {
           "type": "bearer",
@@ -2590,7 +2590,7 @@
       "name": "P85 Cerrado a tiempo no está vencido",
       "request": {
         "method": "PUT",
-        "url": "{{baseUrl}}/incidentes/{{idPlazo}}/cerrar",
+        "url": "{{baseUrl}}/incidentes/{{idPlazo}}/cerrar?solucion=Disco%20liberado",
         "header": []
       },
       "event": [
@@ -3238,6 +3238,82 @@
             "exec": [
               "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
               "pm.test(\"aplicacionId vacío\", () => pm.expect(pm.response.json().aplicacionId).to.be.null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P107 Obtener un incidente",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes/{{idDisco}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P108 Obtener un incidente que no existe",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/incidentes/999999",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P109 Cerrar con solución en blanco",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/incidentes/{{idDisco}}/cerrar?solucion=%20",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P110 Cerrar con solución de 256 caracteres",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/incidentes/{{idDisco}}/cerrar?solucion=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 400', () => pm.response.to.have.status(400));"
             ]
           }
         }

@@ -31,10 +31,12 @@ Cada caso tiene un número, una categoría y el resultado esperado. Solo se usan
 | Informes | Resumen de incidentes por estado, prioridad y vencidos | P88, P89 |
 | Aplicaciones y responsables | Registrar aplicaciones con dueño, y vincularlas a un incidente | P90, P91, P92, P93, P94, P95, P96, P97, P98, P99, P100, P101, P102, P103, P104, P105 |
 | Avisos | Aviso a Discord de un incidente grave (manual) | P106 |
+| Tablero | Consultar un incidente y validar la solución al cerrar | P107, P108, P109, P110 |
 
 ## Casos
 
 La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas con un script. Toda la colección (P01 a P59, 62 peticiones contando la preparación) se volvió a ejecutar en Postman el 2026-12-25, con la `V9` y la `V10` aplicadas. Se incluyen los casos de historial (P45 a P51) y los de usuarios (P52 a P59), que crean el primer registro real en la tabla `usuario` de PostgreSQL. El 2026-12-26, ya con el inicio de sesión, se volvió a ejecutar en Postman, incluidos S00 y los casos de autenticación (P60 a P67). Los casos de permisos (P68 a P81) se ejecutaron el 2026-12-26 con toda la colección, en verde. Los casos P83 a P87 se ejecutaron el 2026-12-26 con el `V12` aplicado, en verde. Los casos P88 y P89 (resumen) se ejecutaron el 2026-12-26, en verde: el total coincide con la suma por estado y por prioridad, y Consulta también lo ve. También se confirmó que un incidente anterior a esta migración devuelve un historial vacío (`[]`). El caso de autor (P82) se ejecutó el 2026-12-26: el historial del incidente creado devuelve autor=`admin`. Los casos de aplicaciones y responsables (P90 a P105) se ejecutaron el 2026-12-27, en verde: se crearon un responsable técnico y uno de consulta, una aplicación válida y sus validaciones (servidor inexistente, responsable inexistente, responsable de rol CONSULTA, nombre repetido en el mismo servidor y en otro servidor), el listado por rol (técnico y consulta no registran, consulta sí lista), y la vinculación `aplicacionId` en el incidente (mismo servidor, otro servidor, aplicación inexistente, y sin aplicación).
+Desde el 2026-12-29 cerrar exige `solucion`: los casos marcados "Por repetir" cambiaron o son nuevos y todavía no se han ejecutado en Postman.
 
 | Caso | Categoría | Descripción | Petición | Datos | Esperado | Verificado | Postman |
 |---|---|---|---|---|---|---|---|
@@ -43,7 +45,7 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P03 | Duplicados | Repetido con el original asignado | `POST /incidentes` | titulo=`Disco lleno`, servidorId=`srv-a` | 409 | 409 | Verde |
 | P04 | Duplicados | Repetido con otras mayúsculas y espacios | `POST /incidentes` | titulo=`  DISCO LLENO `, servidorId=`srv-a` | 409 | 409 | Verde |
 | P05 | Duplicados | Mismo título en otro servidor | `POST /incidentes` | titulo=`Disco lleno`, servidorId=`srv-b` | 201 | 201 | Verde |
-| P06 | Flujo principal | Cerrar (guarda la fecha de cierre) | `PUT /incidentes/{id}/cerrar` | — | 200, estado CERRADO | 200 | Verde |
+| P06 | Flujo principal | Cerrar (guarda la fecha de cierre) | `PUT /incidentes/{id}/cerrar?solucion=texto` | — | 200, estado CERRADO | 200 | Por repetir |
 | P07 | Duplicados | Repetido cuando el original está cerrado | `POST /incidentes` | titulo=`Disco lleno`, servidorId=`srv-a` | 201 | 201 | Verde |
 | P08 | Prioridad automática | Título con 'caido' | `POST /incidentes` | titulo=`Servidor caido`, servidorId=`srv-a` | 201, prioridad ALTA | 201 | Verde |
 | P09 | Prioridad automática | Título con 'CAÍDO' en mayúsculas | `POST /incidentes` | titulo=`Correo CAÍDO`, servidorId=`srv-a` | 201, prioridad ALTA | 201 | Verde |
@@ -54,9 +56,9 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P14 | Filtro y búsqueda | Estado que no existe | `GET /incidentes?estado=PERDIDO` | — | 400 | 400 | Verde |
 | P15 | Validaciones y errores | Título en blanco | `POST /incidentes` | titulo=` `, servidorId=`srv-a` | 400 | 400 | Verde |
 | P16 | Validaciones y errores | Sin servidor | `POST /incidentes` | titulo=`Sin servidor` | 400 | 400 | Verde |
-| P17 | Validaciones y errores | Cerrar un incidente ya cerrado | `PUT /incidentes/{id}/cerrar` | — | 409, detail Ya está cerrado | 409 | Verde |
+| P17 | Validaciones y errores | Cerrar un incidente ya cerrado | `PUT /incidentes/{id}/cerrar?solucion=texto` | — | 409, detail Ya está cerrado | 409 | Por repetir |
 | P18 | Validaciones y errores | Asignar un incidente cerrado | `PUT /incidentes/{id}/asignar?responsable=Laura` | — | 409 | 409 | Verde |
-| P19 | Validaciones y errores | Incidente que no existe | `PUT /incidentes/999999/cerrar` | — | 404, detail No existe | 404 | Verde |
+| P19 | Validaciones y errores | Incidente que no existe | `PUT /incidentes/999999/cerrar?solucion=texto` | — | 404, detail No existe | 404 | Por repetir |
 | P20 | Filtro y búsqueda | Buscar por título en mayúsculas | `GET /incidentes?q=CERTIFICADO` | — | 200, titulo Certificado por vencer | 200 | Verde |
 | P21 | Filtro y búsqueda | Buscar por servidor y estado | `GET /incidentes?q=srv-b&estado=ABIERTO` | — | 200, titulo Disco lleno | 200 | Verde |
 | P22 | Filtro y búsqueda | Texto sin coincidencias ('%' no es comodín) | `GET /incidentes?q=%25` | — | 200, lista vacía | 200 | Verde |
@@ -85,8 +87,8 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P45 | Historial | Crear un incidente para el historial | `POST /incidentes` | servidorId=`srv-a` | 201 | — | Verde |
 | P46 | Historial | Asignar | `PUT /incidentes/{id}/asignar?responsable=Laura` | — | 200 | — | Verde |
 | P47 | Historial | Reasignar | `PUT /incidentes/{id}/asignar?responsable=Camila` | — | 200 | — | Verde |
-| P48 | Historial | Cerrar | `PUT /incidentes/{id}/cerrar` | — | 200 | — | Verde |
-| P49 | Historial | Cierre repetido | `PUT /incidentes/{id}/cerrar` | — | 409 | — | Verde |
+| P48 | Historial | Cerrar | `PUT /incidentes/{id}/cerrar?solucion=texto` | — | 200 | — | Por repetir |
+| P49 | Historial | Cierre repetido | `PUT /incidentes/{id}/cerrar?solucion=texto` | — | 409 | — | Por repetir |
 | P50 | Historial | Consultar el historial | `GET /incidentes/{id}/historial` | — | 200, CREADO, ASIGNADO, ASIGNADO, CERRADO | — | Verde |
 | P51 | Historial | Historial de un incidente que no existe | `GET /incidentes/999999/historial` | — | 404 | — | Verde |
 | P52 | Usuarios | Crear un usuario | `POST /usuarios` | nombreUsuario=`  Laura  `, rol=`TECNICO` | 201, nombre `laura`, sin contraseña ni hash | — | Verde |
@@ -113,8 +115,8 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P73 | Permisos | Consulta no crea incidentes | `POST /incidentes` | — | 403 | — | Verde |
 | P74 | Permisos | Técnico crea un incidente | `POST /incidentes` | — | 201 | — | Verde |
 | P75 | Permisos | Técnico asigna | `PUT /incidentes/{{idRol}}/asignar?responsable=Laura` | — | 200 | — | Verde |
-| P76 | Permisos | Consulta no cierra | `PUT /incidentes/{{idRol}}/cerrar` | — | 403 | — | Verde |
-| P77 | Permisos | Técnico cierra | `PUT /incidentes/{{idRol}}/cerrar` | — | 200 | — | Verde |
+| P76 | Permisos | Consulta no cierra | `PUT /incidentes/{{idRol}}/cerrar?solucion=texto` | — | 403 | — | Por repetir |
+| P77 | Permisos | Técnico cierra | `PUT /incidentes/{{idRol}}/cerrar?solucion=texto` | — | 200 | — | Por repetir |
 | P78 | Permisos | Consulta ve el historial | `GET /incidentes/{{idRol}}/historial` | — | 200 | — | Verde |
 | P79 | Permisos | Técnico no registra clientes | `POST /clientes` | — | 403 | — | Verde |
 | P80 | Permisos | Técnico no registra servidores | `POST /servidores` | — | 403 | — | Verde |
@@ -122,7 +124,7 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P82 | Historial | El historial trae el autor | `GET /incidentes/{{idHist}}/historial` | — | 200, autor=`admin` | — | Verde |
 | P83 | Tiempos de atención | Un incidente de prioridad alta vence en 4 horas | `POST /incidentes` | titulo con `caido` | 201, fechaLimite = creación + 4 h, vencido falso | — | Verde |
 | P84 | Historial | El historial guarda quién hizo el cambio | `GET /incidentes/{{idPlazo}}/historial` | — | 200, autor `admin` | — | Verde |
-| P85 | Tiempos de atención | Cerrado a tiempo no está vencido | `PUT /incidentes/{{idPlazo}}/cerrar` | — | 200, vencido falso | — | Verde |
+| P85 | Tiempos de atención | Cerrado a tiempo no está vencido | `PUT /incidentes/{{idPlazo}}/cerrar?solucion=texto` | — | 200, vencido falso | — | Por repetir |
 | P86 | Tiempos de atención | Filtrar los vencidos | `GET /incidentes?vencidos=true&tamano=100` | — | 200, solo vencidos | — | Verde |
 | P87 | Tiempos de atención | Valor inválido en el filtro | `GET /incidentes?vencidos=quizas` | — | 400 | — | Verde |
 | P88 | Informes | El resumen cuenta los incidentes | `GET /informes/resumen` | — | 200, total = suma por estado = suma por prioridad | — | Verde |
@@ -144,5 +146,9 @@ La columna **Verificado** es del 2026-12-23: las mismas peticiones, ejecutadas c
 | P104 | Aplicaciones y responsables | Incidente con aplicación que no existe | `POST /incidentes` | aplicacionId=`999999` | 400, "La aplicación no existe" | 2026-12-27 | Verde |
 | P105 | Aplicaciones y responsables | Incidente sin aplicación sigue funcionando | `POST /incidentes` | sin aplicacionId | 201, aplicacionId vacío | 2026-12-27 | Verde |
 | P106 | Avisos | Un incidente ALTA avisa en Discord (comprobación manual) | `POST /incidentes` | título que da prioridad ALTA, con `AVISOS_WEBHOOK_URL` configurada | 201 y llega el mensaje al canal | — | Aviso recibido |
+| P107 | Tablero | Obtener un incidente | `GET /incidentes/{id}` | — | 200 | — | Por repetir |
+| P108 | Tablero | Incidente que no existe | `GET /incidentes/999999` | — | 404 | — | Por repetir |
+| P109 | Tablero | Cerrar con solución en blanco | `PUT /incidentes/{id}/cerrar?solucion= ` | — | 400 | — | Por repetir |
+| P110 | Tablero | Solución de 256 caracteres | `PUT /incidentes/{id}/cerrar?solucion=aaa…` | — | 400 | — | Por repetir |
 
 A cada `servidor` y `nombre` de cliente, servidor o usuario la colección le agrega un número distinto en cada ejecución.

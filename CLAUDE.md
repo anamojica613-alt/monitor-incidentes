@@ -35,13 +35,15 @@ Cada incidente tiene fecha límite según su prioridad y se puede filtrar por ve
 `GET /informes/resumen` da el total de incidentes, por estado, por prioridad y los vencidos (sin migración nueva).
 Se pueden registrar y listar aplicaciones, con un servidor y un responsable (`TECNICO` o `ADMINISTRADOR`) que deben existir, y cada incidente puede indicar opcionalmente a cuál pertenece (`/aplicaciones`, migraciones V13, V14 y V15).
 Al crear un incidente de prioridad ALTA se avisa en un canal de Discord (`AVISOS_WEBHOOK_URL`), después del commit y sin bloquear la petición; si falla, el incidente se crea igual y solo queda un registro en el log.
-Hay un tablero en Angular en `tablero/` (inicio de sesión, resumen y lista con filtros; solo consulta).
+Hay un tablero en Angular en `tablero/`: resumen, lista con barra de SLA, detalle, crear, asignar y cerrar según el rol, y avisos de vencimiento. Sus páginas usan `/incidente` (singular) para no chocar con la API.
+Cerrar exige una solución de hasta 255 caracteres y al crear se puede enviar una observación (migración V16).
+Publicado en https://monitor-incidentes.onrender.com (Render; base de datos en Neon). Subir a `main` vuelve a desplegar.
 
 - Comportamiento actual: `openspec/specs/`.
 - Casos de Postman: `docs/pruebas-postman.md` y la carpeta `postman`. Cada regla nueva agrega su caso.
 
 ## Pendiente
-- Publicación en un servidor.
+- Repetir en Postman los casos marcados "Por repetir" en `docs/pruebas-postman.md`.
 
 Las pruebas se escriben junto con cada regla.
 Una fase termina cuando funciona en Postman, puedo explicar cada archivo, el README está al día
