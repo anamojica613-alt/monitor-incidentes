@@ -42,12 +42,23 @@
     @if (puedeGestionar()) {
       <div class="acciones">
         <div class="asignar">
-          <input
-            type="text"
-            [(ngModel)]="responsable"
-            placeholder="Nombre del responsable"
-            [disabled]="enviando()"
-          />
+          @if (usuariosAsignables().length > 0) {
+            <select name="responsable" [(ngModel)]="responsable" [disabled]="enviando()">
+              <option value="" disabled>Elige a quién asignar…</option>
+              @for (usuario of usuariosAsignables(); track usuario.id) {
+                <option [value]="usuario.nombreUsuario">
+                  {{ usuario.nombreUsuario }} ({{ usuario.rol }})
+                </option>
+              }
+            </select>
+          } @else {
+            <input
+              type="text"
+              [(ngModel)]="responsable"
+              placeholder="Nombre del responsable"
+              [disabled]="enviando()"
+            />
+          }
           <button type="button" (click)="asignar()" [disabled]="enviando()">Asignar</button>
         </div>
         <button type="button" class="cerrar" (click)="cerrar()" [disabled]="enviando()">

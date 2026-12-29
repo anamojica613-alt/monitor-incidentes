@@ -101,6 +101,13 @@ class PermisosApiTest {
 
     @Test
     @WithMockUser(roles = "TECNICO")
+    void tecnicoSiVeLosUsuarios() throws Exception {
+        // Para poder elegir a quien asignar un incidente, pero sigue sin poder crearlos.
+        mvc.perform(get("/usuarios")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "TECNICO")
     void tecnicoCreaIncidentesPeroNoClientesNiServidoresNiUsuarios() throws Exception {
         mvc.perform(post("/incidentes")
                         .contentType(MediaType.APPLICATION_JSON)

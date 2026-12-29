@@ -14,6 +14,13 @@ interface Cambio {
   autor: string;
 }
 
+/** Forma de cada elemento de GET /usuarios (UsuarioRespuesta del backend). */
+interface Usuario {
+  id: number;
+  nombreUsuario: string;
+  rol: 'ADMINISTRADOR' | 'TECNICO' | 'CONSULTA';
+}
+
 /** Cada cuánto se refresca la barra de SLA sin volver a pedir datos al backend. */
 const INTERVALO_RELOJ_MS = 30_000;
 
@@ -38,10 +45,22 @@ export class DetalleIncidente {
 
   protected readonly enviando = signal(false);
   protected readonly mensajeAccion = signal<string | null>(null);
+  protected readonly usuariosAsignables = signal<Usuario[]>([]);
   protected responsable = '';
 
   constructor() {
     this.cargar();
+
+    // Solo quien puede asignar necesita ver la lista; además, un CONSULTA no tiene
+    // permiso para GET /usuarios y la llamada le daría 403.
+    if (this.sesion.puedeGestionarIncidentes()) {
+      this.http.get<Usuario[]>('/usuarios').subscribe({
+        next: (usuarios) => this.usuariosAsignables.set(usuarios.filter((u) => u.rol !== 'CONSULTA')),
+        error: () => {
+          // Si falla, se cae al campo de texto (ver plantilla); no tumba la pantalla.
+        },
+      });
+    }
 
     const idIntervalo = setInterval(() => this.ahora.set(Date.now()), INTERVALO_RELOJ_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(idIntervalo));

@@ -90,6 +90,10 @@ public class SeguridadConfig {
                         .hasAnyRole("ADMINISTRADOR", "TECNICO")
                         .requestMatchers(HttpMethod.PUT, "/incidentes/**")
                         .hasAnyRole("ADMINISTRADOR", "TECNICO")
+                        // Ver la lista de usuarios: ADMINISTRADOR y TECNICO (para elegir a quien asignar
+                        // un incidente). Crear usuarios sigue siendo solo de ADMINISTRADOR (cae en el catch-all).
+                        .requestMatchers(HttpMethod.GET, "/usuarios")
+                        .hasAnyRole("ADMINISTRADOR", "TECNICO")
                         // Lo que no esté arriba (registrar clientes/servidores, usuarios)
                         // queda solo para ADMINISTRADOR, para que una ruta nueva no nazca abierta.
                         .anyRequest().hasRole("ADMINISTRADOR"))
