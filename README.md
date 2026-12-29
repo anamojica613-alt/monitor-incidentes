@@ -193,7 +193,7 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Hizo la IA: la propuesta de OpenSpec y esta documentación.
 
 **Tablero: detalle, creación, SLA, solución, observación y notificaciones**
-- Hizo la IA: la barra de consumo del SLA y su alerta en la lista, el endpoint `GET /incidentes/{id}` y su prueba, la pantalla de detalle con su historial, el formulario de nuevo incidente, el guard por rol, las acciones rápidas de asignar y cerrar en la lista, el desplegable de usuarios para elegir el responsable, los campos de solución (al cerrar) y observación (al crear), la campanita de notificaciones, y el arreglo de una colisión entre la ruta del tablero y la de la API (las páginas pasaron a usar `/incidente`, singular, en vez de `/incidentes`).
+- Hizo la IA: la barra de consumo del SLA y su alerta en la lista, el endpoint `GET /incidentes/{id}` y su prueba, la pantalla de detalle con su historial, el formulario de nuevo incidente, el guard por rol, las acciones rápidas de asignar y cerrar en la lista, el desplegable de usuarios para elegir el responsable, los campos de solución (al cerrar) y observación (al crear), la campanita de notificaciones, y el arreglo de una colisión entre la ruta del tablero y la de la API (las páginas pasaron a usar `/incidente`, singular, en vez de `/incidentes`); también corrigió el límite de 255 caracteres de la solución, con su prueba, y las rutas que faltaban en el proxy local.
 - Hice yo: decidir cada funcionalidad conversando con la IA, probarlo todo en local (incluyendo resolver yo misma los problemas del entorno: JAVA_HOME, Postgres y JWT_SECRET fuera del IDE), encontrar el error al entrar directo a una URL de incidente, y aprobar cada cambio antes de guardarlo.
 
 ## Qué aprendí

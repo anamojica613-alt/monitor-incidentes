@@ -109,6 +109,10 @@ public class IncidenteService {
         if (solucion.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La solución es obligatoria");
         }
+        // La solución se guarda en historial_incidente.detalle, que es varchar(255).
+        if (solucion.strip().length() > 255) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La solución admite hasta 255 caracteres");
+        }
         Incidente incidente = buscarSinCerrar(id);
         incidente.setEstado(Estado.CERRADO);
         incidente.setFechaCierre(ahora());

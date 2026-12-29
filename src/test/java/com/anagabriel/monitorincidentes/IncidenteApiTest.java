@@ -214,6 +214,16 @@ class IncidenteApiTest {
     }
 
     @Test
+    void rechazaUnaSolucionDeMasDe255Caracteres() throws Exception {
+        long id = crearYObtenerId(disco());
+
+        mvc.perform(put("/incidentes/{id}/cerrar", id).param("solucion", "a".repeat(256)))
+                .andExpect(status().isBadRequest());
+
+        assertEquals(Estado.ABIERTO, repositorio.findById(id).orElseThrow().getEstado());
+    }
+
+    @Test
     void elCierreDejaLaSolucionComoDetalleEnElHistorial() throws Exception {
         long id = crearYObtenerId(disco());
 

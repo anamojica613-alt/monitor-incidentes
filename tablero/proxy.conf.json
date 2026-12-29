@@ -10,5 +10,17 @@
   "/informes": {
     "target": "http://localhost:8080",
     "secure": false
+  },
+  "/servidores": {
+    "target": "http://localhost:8080",
+    "secure": false
+  },
+  "/aplicaciones": {
+    "target": "http://localhost:8080",
+    "secure": false
+  },
+  "/usuarios": {
+    "target": "http://localhost:8080",
+    "secure": false
   }
 }
