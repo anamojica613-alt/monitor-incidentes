@@ -1,22 +1,9 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-
-/** Forma de cada elemento de GET /incidentes (entidad Incidente del backend). */
-interface Incidente {
-  id: number;
-  titulo: string;
-  servidor: string;
-  servidorId: number | null;
-  aplicacionId: number | null;
-  responsable: string | null;
-  prioridad: 'BAJA' | 'MEDIA' | 'ALTA';
-  estado: 'ABIERTO' | 'ASIGNADO' | 'CERRADO';
-  fechaCreacion: string;
-  fechaCierre: string | null;
-  fechaLimite: string | null;
-  vencido: boolean;
-}
+import { RouterLink } from '@angular/router';
+import { SesionService } from '../../core/sesion';
+import { Incidente, EstadoSla, estadoSla, porcentajeSla } from '../../core/incidente';
 
 const TAMANO_PAGINA = 20;
 
@@ -25,12 +12,13 @@ const INTERVALO_RELOJ_MS = 30_000;
 
 @Component({
   selector: 'app-lista',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './lista.html',
   styleUrl: './lista.css',
 })
 export class Lista {
   private readonly http = inject(HttpClient);
+  protected readonly sesion = inject(SesionService);
 
   protected readonly incidentes = signal<Incidente[]>([]);
   protected readonly total = signal(0);
@@ -70,38 +58,43 @@ export class Lista {
     return Math.max(1, Math.ceil(this.total() / TAMANO_PAGINA));
   }
 
-  /** Porcentaje del plazo (SLA) ya consumido, entre 0 y 100. null si no aplica (sin fechaLimite). */
   protected porcentajeSla(incidente: Incidente): number | null {
-    if (!incidente.fechaLimite) {
-      return null;
-    }
-    const creacion = new Date(incidente.fechaCreacion).getTime();
-    const limite = new Date(incidente.fechaLimite).getTime();
-    const referencia =
-      incidente.estado === 'CERRADO' && incidente.fechaCierre
-        ? new Date(incidente.fechaCierre).getTime()
-        : this.ahora();
-
-    if (limite <= creacion) {
-      return 100;
-    }
-    const porcentaje = ((referencia - creacion) / (limite - creacion)) * 100;
-    return Math.min(100, Math.max(0, porcentaje));
+    return porcentajeSla(incidente, this.ahora());
   }
 
-  /** Clase CSS para colorear la barra/alerta según qué tan cerca está de vencerse. */
-  protected estadoSla(incidente: Incidente): 'cerrado' | 'ok' | 'alerta' | 'vencido' {
-    if (incidente.estado === 'CERRADO') {
-      return 'cerrado';
+  protected estadoSla(incidente: Incidente): EstadoSla {
+    return estadoSla(incidente, this.ahora());
+  }
+
+  protected asignarRapido(incidente: Incidente): void {
+    const responsable = window.prompt(`¿A quién se asigna "${incidente.titulo}"?`, incidente.responsable ?? '');
+    if (responsable === null) {
+      return;
     }
-    if (incidente.vencido) {
-      return 'vencido';
+    if (!responsable.trim()) {
+      window.alert('El responsable es obligatorio.');
+      return;
     }
-    const porcentaje = this.porcentajeSla(incidente);
-    if (porcentaje === null) {
-      return 'ok';
+    this.http
+      .put<Incidente>(
+        `/incidentes/${incidente.id}/asignar`,
+        null,
+        { params: new HttpParams().set('responsable', responsable.trim()) },
+      )
+      .subscribe({
+        next: () => this.cargar(),
+        error: () => window.alert('No se pudo asignar el incidente. Intenta de nuevo.'),
+      });
+  }
+
+  protected cerrarRapido(incidente: Incidente): void {
+    if (!window.confirm(`¿Cerrar el incidente "${incidente.titulo}"?`)) {
+      return;
     }
-    return porcentaje >= 75 ? 'alerta' : 'ok';
+    this.http.put<Incidente>(`/incidentes/${incidente.id}/cerrar`, null).subscribe({
+      next: () => this.cargar(),
+      error: () => window.alert('No se pudo cerrar el incidente. Intenta de nuevo.'),
+    });
   }
 
   private cargar(): void {

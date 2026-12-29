@@ -111,6 +111,23 @@ class IncidenteApiTest {
                 """).andExpect(status().isBadRequest());
     }
 
+    // Obtener uno
+
+    @Test
+    void obtieneUnIncidenteExistente() throws Exception {
+        long id = crearYObtenerId(disco());
+
+        mvc.perform(get("/incidentes/{id}", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id))
+                .andExpect(jsonPath("$.titulo").value("Disco lleno"));
+    }
+
+    @Test
+    void devuelveNotFoundSiElIncidenteNoExiste() throws Exception {
+        mvc.perform(get("/incidentes/{id}", 999999)).andExpect(status().isNotFound());
+    }
+
     // Duplicados
 
     @Test

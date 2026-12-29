@@ -19,6 +19,11 @@ public class IncidenteController {
         this.servicio = servicio;
     }
 
+    @GetMapping("/{id}")
+    public Incidente obtener(@PathVariable Long id) {
+        return servicio.obtener(id);
+    }
+
     @GetMapping
     public ResponseEntity<List<Incidente>> listar(@RequestParam(required = false) Estado estado,
                                                   @RequestParam(defaultValue = "") String q,

@@ -1,0 +1,88 @@
+<section class="detalle">
+  <a routerLink="/lista" class="volver">&larr; Volver a la lista</a>
+
+  @if (cargando()) {
+    <p>Cargando…</p>
+  } @else if (error()) {
+    <p class="error">No se pudo cargar el incidente.</p>
+  } @else if (incidente(); as inc) {
+    <h1>{{ inc.titulo }}</h1>
+
+    <dl class="datos">
+      <div><dt>Servidor</dt><dd>{{ inc.servidor }}</dd></div>
+      <div><dt>Prioridad</dt><dd>{{ inc.prioridad }}</dd></div>
+      <div><dt>Estado</dt><dd>{{ inc.estado }}</dd></div>
+      <div><dt>Responsable</dt><dd>{{ inc.responsable ?? '—' }}</dd></div>
+      <div><dt>Creado</dt><dd>{{ inc.fechaCreacion | date: 'medium' }}</dd></div>
+      <div><dt>Plazo (SLA)</dt><dd>{{ inc.fechaLimite ? (inc.fechaLimite | date: 'medium') : '—' }}</dd></div>
+      @if (inc.fechaCierre) {
+        <div><dt>Cerrado</dt><dd>{{ inc.fechaCierre | date: 'medium' }}</dd></div>
+      }
+    </dl>
+
+    @if (porcentajeSla() !== null) {
+      <div [class]="'sla sla-' + estadoSla()">
+        <div class="sla-pista">
+          <div class="sla-relleno" [style.width.%]="porcentajeSla()"></div>
+        </div>
+        <span class="sla-texto">
+          @if (estadoSla() === 'cerrado') {
+            Cerrado
+          } @else if (estadoSla() === 'vencido') {
+            ¡Vencido!
+          } @else if (estadoSla() === 'alerta') {
+            Por vencer ({{ porcentajeSla()?.toFixed(0) }}% del plazo consumido)
+          } @else {
+            {{ porcentajeSla()?.toFixed(0) }}% del plazo consumido
+          }
+        </span>
+      </div>
+    }
+
+    @if (puedeGestionar()) {
+      <div class="acciones">
+        <div class="asignar">
+          <input
+            type="text"
+            [(ngModel)]="responsable"
+            placeholder="Nombre del responsable"
+            [disabled]="enviando()"
+          />
+          <button type="button" (click)="asignar()" [disabled]="enviando()">Asignar</button>
+        </div>
+        <button type="button" class="cerrar" (click)="cerrar()" [disabled]="enviando()">
+          Cerrar incidente
+        </button>
+      </div>
+      @if (mensajeAccion()) {
+        <p class="error">{{ mensajeAccion() }}</p>
+      }
+    }
+
+    <h2>Historial</h2>
+    @if (historial().length === 0) {
+      <p>Sin movimientos.</p>
+    } @else {
+      <table class="historial">
+        <thead>
+          <tr>
+            <th>Acción</th>
+            <th>Detalle</th>
+            <th>Fecha</th>
+            <th>Autor</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cambio of historial(); track $index) {
+            <tr>
+              <td>{{ cambio.accion }}</td>
+              <td>{{ cambio.detalle ?? '—' }}</td>
+              <td>{{ cambio.fecha | date: 'medium' }}</td>
+              <td>{{ cambio.autor }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</section>

@@ -42,6 +42,12 @@ public class IncidenteService {
         return repositorio.buscar(estado, q.strip(), vencidos, ahora(), PageRequest.of(pagina, tamano));
     }
 
+    @Transactional(readOnly = true)
+    public Incidente obtener(Long id) {
+        return repositorio.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe"));
+    }
+
     public Incidente crear(NuevoIncidente datos, String autor) {
         String titulo = datos.titulo().strip();
         Servidor servidor = servidores.findById(datos.servidorId())

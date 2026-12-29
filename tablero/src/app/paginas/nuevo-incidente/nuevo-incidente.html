@@ -1,0 +1,46 @@
+<section class="nuevo">
+  <a routerLink="/lista" class="volver">&larr; Volver a la lista</a>
+
+  <h1>Nuevo incidente</h1>
+
+  @if (cargando()) {
+    <p>Cargando…</p>
+  } @else if (error()) {
+    <p class="error">No se pudieron cargar los servidores. Intenta de nuevo.</p>
+  } @else {
+    <form (ngSubmit)="crear()">
+      <label>
+        Título
+        <input type="text" name="titulo" [(ngModel)]="titulo" placeholder="Ej. Servidor caído" />
+      </label>
+
+      <label>
+        Servidor
+        <select name="servidorId" [(ngModel)]="servidorId" (ngModelChange)="alCambiarServidor()">
+          <option [ngValue]="null">Elige un servidor…</option>
+          @for (servidor of servidores(); track servidor.id) {
+            <option [ngValue]="servidor.id">{{ servidor.nombre }} ({{ servidor.clienteNombre }})</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Aplicación (opcional)
+        <select name="aplicacionId" [(ngModel)]="aplicacionId" [disabled]="servidorId === null">
+          <option [ngValue]="null">Ninguna</option>
+          @for (aplicacion of aplicacionesDelServidor(); track aplicacion.id) {
+            <option [ngValue]="aplicacion.id">{{ aplicacion.nombre }}</option>
+          }
+        </select>
+      </label>
+
+      @if (mensaje()) {
+        <p class="error">{{ mensaje() }}</p>
+      }
+
+      <button type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Creando…' : 'Crear incidente' }}
+      </button>
+    </form>
+  }
+</section>

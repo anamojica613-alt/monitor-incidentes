@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/auth-guard';
+import { authGuard, gestionGuard } from './core/auth-guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'resumen' },
@@ -16,6 +16,18 @@ export const routes: Routes = [
     path: 'lista',
     canActivate: [authGuard],
     loadComponent: () => import('./paginas/lista/lista').then((m) => m.Lista),
+  },
+  {
+    path: 'incidentes/nuevo',
+    canActivate: [gestionGuard],
+    loadComponent: () =>
+      import('./paginas/nuevo-incidente/nuevo-incidente').then((m) => m.NuevoIncidente),
+  },
+  {
+    path: 'incidentes/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./paginas/detalle-incidente/detalle-incidente').then((m) => m.DetalleIncidente),
   },
   { path: '**', redirectTo: 'resumen' },
 ];
