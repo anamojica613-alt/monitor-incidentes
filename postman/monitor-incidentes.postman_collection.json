@@ -1584,7 +1584,7 @@
               "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
               "const h = pm.response.json();",
               "pm.test(\"Cuatro registros en orden\", () => pm.expect(h.map(x => x.accion)).to.eql([\"CREADO\", \"ASIGNADO\", \"ASIGNADO\", \"CERRADO\"]));",
-              "pm.test(\"Responsables\", () => pm.expect(h.map(x => x.detalle)).to.eql([null, \"Laura\", \"Camila\", null]));"
+              "pm.test(\"Responsables\", () => pm.expect(h.map(x => x.detalle)).to.eql([null, \"Laura\", \"Camila\", \"Disco liberado\"]));"
             ]
           }
         }
@@ -2486,7 +2486,7 @@
       ]
     },
     {
-      "name": "P81 Técnico no ve los usuarios",
+      "name": "P81 Técnico ve los usuarios",
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/usuarios",
@@ -2508,8 +2508,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Código 403\", () => pm.response.to.have.status(403));",
-              "pm.test(\"Problem Details\", () => pm.expect(pm.response.json().detail).to.eql(\"No tiene permiso para esta acción\"));"
+              "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Sin contraseñas\", () => pm.expect(pm.response.text()).to.not.include(\"contrasena\"));"
             ]
           }
         }

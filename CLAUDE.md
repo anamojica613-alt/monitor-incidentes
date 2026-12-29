@@ -43,7 +43,7 @@ Publicado en https://monitor-incidentes.onrender.com (Render; base de datos en N
 - Casos de Postman: `docs/pruebas-postman.md` y la carpeta `postman`. Cada regla nueva agrega su caso.
 
 ## Pendiente
-- Repetir en Postman los casos marcados "Por repetir" en `docs/pruebas-postman.md`.
+- Nada comprometido.
 
 Las pruebas se escriben junto con cada regla.
 Una fase termina cuando funciona en Postman, puedo explicar cada archivo, el README está al día
