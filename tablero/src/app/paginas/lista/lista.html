@@ -2,7 +2,7 @@
   <div class="encabezado">
     <h1>Incidentes</h1>
     @if (sesion.puedeGestionarIncidentes()) {
-      <a routerLink="/incidentes/nuevo" class="boton-nuevo">Nuevo incidente</a>
+      <a routerLink="/incidente/nuevo" class="boton-nuevo">Nuevo incidente</a>
     }
   </div>
 
@@ -78,7 +78,7 @@
               }
             </td>
             <td class="acciones">
-              <a [routerLink]="['/incidentes', incidente.id]">Ver</a>
+              <a [routerLink]="['/incidente', incidente.id]">Ver</a>
               @if (sesion.puedeGestionarIncidentes() && incidente.estado !== 'CERRADO') {
                 <button type="button" (click)="asignarRapido(incidente)">Asignar</button>
                 <button type="button" class="cerrar" (click)="cerrarRapido(incidente)">Cerrar</button>

@@ -33,4 +33,13 @@ class TableroApiTest {
     void incidentesSigueExigiendoToken() throws Exception {
         mvc.perform(get("/incidentes")).andExpect(status().isUnauthorized());
     }
+
+    // /incidente (singular) es la página del tablero; /incidentes (plural) es la API.
+    // Si compartieran el mismo prefijo, entrar directo a esta URL (o recargarla)
+    // le pegaría a la API en vez de mostrar el tablero.
+    @Test
+    void detalleYNuevoIncidenteSeVenSinToken() throws Exception {
+        mvc.perform(get("/incidente/5")).andExpect(status().isOk());
+        mvc.perform(get("/incidente/nuevo")).andExpect(status().isOk());
+    }
 }

@@ -92,7 +92,7 @@ export class NuevoIncidente {
       })
       .subscribe({
         next: (incidente) => {
-          this.router.navigate(['/incidentes', incidente.id]);
+          this.router.navigate(['/incidente', incidente.id]);
         },
         error: (respuesta) => {
           this.enviando.set(false);

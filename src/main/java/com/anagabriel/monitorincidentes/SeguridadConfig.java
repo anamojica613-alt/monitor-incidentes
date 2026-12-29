@@ -80,7 +80,7 @@ public class SeguridadConfig {
                         // Página del tablero (Angular) y sus archivos estáticos: sin token, como cualquier
                         // página pública; las llamadas que hace esa página a la API sí piden token aparte.
                         .requestMatchers(HttpMethod.GET, "/", "/index.html", "/favicon.ico", "/*.js", "/*.css",
-                                "/login", "/resumen", "/lista")
+                                "/login", "/resumen", "/lista", "/incidente/**")
                         .permitAll()
                         // Ver incidentes, historial, clientes, servidores, aplicaciones y el resumen: los tres roles.
                         .requestMatchers(HttpMethod.GET, "/incidentes/**", "/clientes", "/servidores", "/informes/**", "/aplicaciones")

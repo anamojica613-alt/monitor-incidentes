@@ -18,13 +18,13 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/lista/lista').then((m) => m.Lista),
   },
   {
-    path: 'incidentes/nuevo',
+    path: 'incidente/nuevo',
     canActivate: [gestionGuard],
     loadComponent: () =>
       import('./paginas/nuevo-incidente/nuevo-incidente').then((m) => m.NuevoIncidente),
   },
   {
-    path: 'incidentes/:id',
+    path: 'incidente/:id',
     canActivate: [authGuard],
     loadComponent: () =>
       import('./paginas/detalle-incidente/detalle-incidente').then((m) => m.DetalleIncidente),
