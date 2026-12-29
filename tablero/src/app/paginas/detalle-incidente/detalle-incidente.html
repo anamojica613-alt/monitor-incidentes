@@ -24,6 +24,10 @@
       }
     </dl>
 
+    @if (inc.estado === 'CERRADO' && solucionGuardada()) {
+      <p class="solucion"><strong>Solución:</strong> {{ solucionGuardada() }}</p>
+    }
+
     @if (porcentajeSla() !== null) {
       <div [class]="'sla sla-' + estadoSla()">
         <div class="sla-pista">

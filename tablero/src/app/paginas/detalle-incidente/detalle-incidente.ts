@@ -82,6 +82,12 @@ export class DetalleIncidente {
     return !!incidente && incidente.estado !== 'CERRADO' && this.sesion.puedeGestionarIncidentes();
   }
 
+  /** La solución no se guarda como campo del incidente, sino como el detalle
+   * del registro CERRADO en su historial; se busca ahí para mostrarla. */
+  protected solucionGuardada(): string | null {
+    return this.historial().find((cambio) => cambio.accion === 'CERRADO')?.detalle ?? null;
+  }
+
   protected asignar(): void {
     if (!this.responsable.trim()) {
       this.mensajeAccion.set('El responsable es obligatorio.');
