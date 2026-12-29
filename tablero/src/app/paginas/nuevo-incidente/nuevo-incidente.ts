@@ -39,6 +39,7 @@ export class NuevoIncidente {
   protected readonly mensaje = signal<string | null>(null);
 
   protected titulo = '';
+  protected observacion = '';
   protected servidorId: number | null = null;
   protected aplicacionId: number | null = null;
 
@@ -76,6 +77,10 @@ export class NuevoIncidente {
       this.mensaje.set('El título es obligatorio.');
       return;
     }
+    if (!this.observacion.trim()) {
+      this.mensaje.set('Escribe una observación de lo que está pasando.');
+      return;
+    }
     if (this.servidorId === null) {
       this.mensaje.set('Elige un servidor.');
       return;
@@ -87,6 +92,7 @@ export class NuevoIncidente {
     this.http
       .post<{ id: number }>('/incidentes', {
         titulo: this.titulo.trim(),
+        observacion: this.observacion.trim(),
         servidorId: this.servidorId,
         aplicacionId: this.aplicacionId,
       })

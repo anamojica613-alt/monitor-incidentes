@@ -16,6 +16,9 @@ public class Incidente {
     @NotBlank
     private String titulo;
 
+    @Column(columnDefinition = "text")
+    private String observacion;
+
     @NotBlank
     private String servidor;
 
@@ -45,6 +48,9 @@ public class Incidente {
 
     public String getTitulo() { return titulo; }
     public void setTitulo(String titulo) { this.titulo = titulo; }
+
+    public String getObservacion() { return observacion; }
+    public void setObservacion(String observacion) { this.observacion = observacion; }
 
     public String getServidor() { return servidor; }
     public void setServidor(String servidor) { this.servidor = servidor; }

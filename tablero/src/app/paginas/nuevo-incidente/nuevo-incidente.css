@@ -30,10 +30,16 @@
 }
 
 .nuevo input,
-.nuevo select {
+.nuevo select,
+.nuevo textarea {
   padding: 0.5rem;
   border: 1px solid #d1d5db;
   border-radius: 0.375rem;
+  font: inherit;
+}
+
+.nuevo textarea {
+  resize: vertical;
 }
 
 .nuevo button {

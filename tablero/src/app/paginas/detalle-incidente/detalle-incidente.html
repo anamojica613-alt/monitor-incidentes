@@ -8,6 +8,10 @@
   } @else if (incidente(); as inc) {
     <h1>{{ inc.titulo }}</h1>
 
+    @if (inc.observacion) {
+      <p class="observacion">{{ inc.observacion }}</p>
+    }
+
     <dl class="datos">
       <div><dt>Servidor</dt><dd>{{ inc.servidor }}</dd></div>
       <div><dt>Prioridad</dt><dd>{{ inc.prioridad }}</dd></div>

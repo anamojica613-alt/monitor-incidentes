@@ -4,6 +4,7 @@ function incidenteBase(extra: Partial<Incidente> = {}): Incidente {
   return {
     id: 1,
     titulo: 'Disco lleno',
+    observacion: null,
     servidor: 'srv-01',
     servidorId: 1,
     aplicacionId: null,

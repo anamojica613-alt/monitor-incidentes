@@ -2,6 +2,7 @@
 export interface Incidente {
   id: number;
   titulo: string;
+  observacion: string | null;
   servidor: string;
   servidorId: number | null;
   aplicacionId: number | null;

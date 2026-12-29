@@ -50,7 +50,7 @@
       <tbody>
         @for (incidente of incidentes(); track incidente.id) {
           <tr [class.vencido]="incidente.vencido">
-            <td>{{ incidente.titulo }}</td>
+            <td [title]="incidente.observacion ?? ''">{{ incidente.titulo }}</td>
             <td>{{ incidente.servidor }}</td>
             <td>{{ incidente.prioridad }}</td>
             <td>{{ incidente.estado }}</td>

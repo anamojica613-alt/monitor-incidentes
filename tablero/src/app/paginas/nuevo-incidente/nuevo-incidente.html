@@ -15,6 +15,16 @@
       </label>
 
       <label>
+        Observación de lo que está pasando
+        <textarea
+          name="observacion"
+          [(ngModel)]="observacion"
+          rows="3"
+          placeholder="Describe qué se ve, desde cuándo y cualquier detalle útil para atenderlo"
+        ></textarea>
+      </label>
+
+      <label>
         Servidor
         <select name="servidorId" [(ngModel)]="servidorId" (ngModelChange)="alCambiarServidor()">
           <option [ngValue]="null">Elige un servidor…</option>

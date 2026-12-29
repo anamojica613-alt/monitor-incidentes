@@ -128,6 +128,26 @@ class IncidenteApiTest {
         mvc.perform(get("/incidentes/{id}", 999999)).andExpect(status().isNotFound());
     }
 
+    // Observacion (la escribe quien crea el incidente; es opcional a nivel de API)
+
+    @Test
+    void guardaLaObservacionSiLaMandan() throws Exception {
+        long id = crearYObtenerId("""
+                {"titulo": "Disco lleno", "servidorId": %d,
+                 "observacion": "El disco esta casi lleno, revisar la particion /var"}
+                """.formatted(servidorId));
+
+        mvc.perform(get("/incidentes/{id}", id))
+                .andExpect(jsonPath("$.observacion").value("El disco esta casi lleno, revisar la particion /var"));
+    }
+
+    @Test
+    void laObservacionEsOpcional() throws Exception {
+        long id = crearYObtenerId(disco());
+
+        mvc.perform(get("/incidentes/{id}", id)).andExpect(jsonPath("$.observacion").isEmpty());
+    }
+
     // Duplicados
 
     @Test

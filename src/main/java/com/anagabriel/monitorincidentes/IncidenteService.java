@@ -58,6 +58,9 @@ public class IncidenteService {
         }
         Incidente incidente = new Incidente();
         incidente.setTitulo(titulo);
+        if (datos.observacion() != null && !datos.observacion().isBlank()) {
+            incidente.setObservacion(datos.observacion().strip());
+        }
         incidente.setServidor(servidor.getNombre());
         incidente.setServidorRegistrado(servidor);
         if (datos.aplicacionId() != null) {
