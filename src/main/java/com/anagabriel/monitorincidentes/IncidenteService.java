@@ -102,12 +102,15 @@ public class IncidenteService {
         return guardado;
     }
 
-    public Incidente cerrar(Long id, String autor) {
+    public Incidente cerrar(Long id, String solucion, String autor) {
+        if (solucion.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La solución es obligatoria");
+        }
         Incidente incidente = buscarSinCerrar(id);
         incidente.setEstado(Estado.CERRADO);
         incidente.setFechaCierre(ahora());
         Incidente guardado = repositorio.save(incidente);
-        registrar(guardado, Accion.CERRADO, null, autor);
+        registrar(guardado, Accion.CERRADO, solucion.strip(), autor);
         return guardado;
     }
 
@@ -121,7 +124,7 @@ public class IncidenteService {
                 .toList();
     }
 
-    // El detalle solo se usa al asignar (ahí guarda el responsable); crear y cerrar van sin detalle.
+    // El detalle guarda el responsable al asignar y la solución al cerrar; crear va sin detalle.
     private void registrar(Incidente incidente, Accion accion, String detalle, String autor) {
         HistorialIncidente cambio = new HistorialIncidente();
         cambio.setIncidente(incidente);

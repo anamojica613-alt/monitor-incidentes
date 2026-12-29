@@ -96,7 +96,8 @@ class InformeApiTest {
                 .andExpect(status().isOk());
 
         long cerrado = crearYObtenerId("Impresora lenta"); // BAJA
-        mvc.perform(put("/incidentes/{id}/cerrar", cerrado)).andExpect(status().isOk());
+        mvc.perform(put("/incidentes/{id}/cerrar", cerrado).param("solucion", "Se reemplazó el cartucho"))
+                .andExpect(status().isOk());
 
         long vencido = crearYObtenerId("Portal caido"); // ALTA, y además vencido
         ponerFechaLimite(vencido, Instant.now().minus(1, ChronoUnit.HOURS));

@@ -51,6 +51,7 @@ td {
   text-align: left;
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid #e5e7eb;
+  vertical-align: top;
 }
 
 tr.vencido td {
@@ -158,19 +159,19 @@ tr.vencido td {
   font-weight: 600;
 }
 
-td.acciones {
+.acciones-fila {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   white-space: nowrap;
 }
 
-td.acciones a {
+.acciones-fila a {
   color: #1f2937;
   font-weight: 600;
 }
 
-td.acciones button {
+.acciones-fila button {
   padding: 0.3rem 0.6rem;
   border: 1px solid #d1d5db;
   background: #fff;
@@ -179,7 +180,7 @@ td.acciones button {
   font-size: 0.8rem;
 }
 
-td.acciones button.cerrar {
+.acciones-fila button.cerrar {
   border-color: #fca5a5;
   color: #b91c1c;
 }

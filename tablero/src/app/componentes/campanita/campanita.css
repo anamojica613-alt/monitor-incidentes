@@ -1,0 +1,121 @@
+.campanita {
+  position: relative;
+}
+
+.boton-campana {
+  position: relative;
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+}
+
+.insignia {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.1rem;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.1rem;
+  text-align: center;
+}
+
+.fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+}
+
+.panel {
+  position: absolute;
+  top: 2.25rem;
+  right: 0;
+  z-index: 11;
+  width: 20rem;
+  max-height: 22rem;
+  overflow-y: auto;
+  background: #fff;
+  color: #111827;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+}
+
+.panel .vacio {
+  margin: 0;
+  padding: 1rem;
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+.panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0;
+}
+
+.panel li {
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.panel li:last-child {
+  border-bottom: none;
+}
+
+.panel a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.panel a:hover {
+  background: #f9fafb;
+}
+
+.panel .punto {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+}
+
+.item-vencido .punto {
+  background: #b91c1c;
+}
+
+.item-alerta .punto {
+  background: #d97706;
+}
+
+.panel .titulo {
+  flex: 1;
+  overflow: hidden;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel .etiqueta {
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.item-vencido .etiqueta {
+  color: #b91c1c;
+}
+
+.item-alerta .etiqueta {
+  color: #b45309;
+}

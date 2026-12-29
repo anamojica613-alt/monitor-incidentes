@@ -48,8 +48,9 @@ public class IncidenteController {
     }
 
     @PutMapping("/{id}/cerrar")
-    public Incidente cerrar(@PathVariable Long id, Authentication authentication) {
-        return servicio.cerrar(id, authentication.getName());
+    public Incidente cerrar(@PathVariable Long id, @RequestParam String solucion,
+                             Authentication authentication) {
+        return servicio.cerrar(id, solucion, authentication.getName());
     }
 
     @GetMapping("/{id}/historial")

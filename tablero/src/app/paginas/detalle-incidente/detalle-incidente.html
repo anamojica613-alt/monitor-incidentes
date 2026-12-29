@@ -61,9 +61,19 @@
           }
           <button type="button" (click)="asignar()" [disabled]="enviando()">Asignar</button>
         </div>
-        <button type="button" class="cerrar" (click)="cerrar()" [disabled]="enviando()">
-          Cerrar incidente
-        </button>
+
+        <div class="cerrar-grupo">
+          <textarea
+            name="solucion"
+            [(ngModel)]="solucion"
+            placeholder="¿Cómo se resolvió? (obligatorio para cerrar)"
+            rows="2"
+            [disabled]="enviando()"
+          ></textarea>
+          <button type="button" class="cerrar" (click)="cerrar()" [disabled]="enviando()">
+            Cerrar incidente
+          </button>
+        </div>
       </div>
       @if (mensajeAccion()) {
         <p class="error">{{ mensajeAccion() }}</p>

@@ -88,13 +88,24 @@ export class Lista {
   }
 
   protected cerrarRapido(incidente: Incidente): void {
-    if (!window.confirm(`¿Cerrar el incidente "${incidente.titulo}"?`)) {
+    const solucion = window.prompt(`¿Cómo se resolvió "${incidente.titulo}"?`);
+    if (solucion === null) {
       return;
     }
-    this.http.put<Incidente>(`/incidentes/${incidente.id}/cerrar`, null).subscribe({
-      next: () => this.cargar(),
-      error: () => window.alert('No se pudo cerrar el incidente. Intenta de nuevo.'),
-    });
+    if (!solucion.trim()) {
+      window.alert('Tienes que escribir la solución para poder cerrar el incidente.');
+      return;
+    }
+    this.http
+      .put<Incidente>(
+        `/incidentes/${incidente.id}/cerrar`,
+        null,
+        { params: new HttpParams().set('solucion', solucion.trim()) },
+      )
+      .subscribe({
+        next: () => this.cargar(),
+        error: () => window.alert('No se pudo cerrar el incidente. Intenta de nuevo.'),
+      });
   }
 
   private cargar(): void {

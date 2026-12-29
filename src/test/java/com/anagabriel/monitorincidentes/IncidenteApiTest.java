@@ -163,7 +163,8 @@ class IncidenteApiTest {
     @Test
     void permiteRepetirCuandoElAnteriorEstaCerrado() throws Exception {
         long id = crearYObtenerId(disco());
-        mvc.perform(put("/incidentes/{id}/cerrar", id)).andExpect(status().isOk());
+        mvc.perform(put("/incidentes/{id}/cerrar", id).param("solucion", "Se reemplazó el disco"))
+                .andExpect(status().isOk());
 
         crear(disco()).andExpect(status().isCreated());
     }
@@ -178,6 +179,30 @@ class IncidenteApiTest {
                 .andExpect(status().isBadRequest());
 
         assertEquals(Estado.ABIERTO, repositorio.findById(id).orElseThrow().getEstado());
+    }
+
+    // Solución al cerrar
+
+    @Test
+    void rechazaUnaSolucionEnBlancoAlCerrar() throws Exception {
+        long id = crearYObtenerId(disco());
+
+        mvc.perform(put("/incidentes/{id}/cerrar", id).param("solucion", " "))
+                .andExpect(status().isBadRequest());
+
+        assertEquals(Estado.ABIERTO, repositorio.findById(id).orElseThrow().getEstado());
+    }
+
+    @Test
+    void elCierreDejaLaSolucionComoDetalleEnElHistorial() throws Exception {
+        long id = crearYObtenerId(disco());
+
+        mvc.perform(put("/incidentes/{id}/cerrar", id).param("solucion", "Se reinició el servicio"))
+                .andExpect(status().isOk());
+
+        mvc.perform(get("/incidentes/{id}/historial", id))
+                .andExpect(jsonPath("$[1].accion").value("CERRADO"))
+                .andExpect(jsonPath("$[1].detalle").value("Se reinició el servicio"));
     }
 
     // Páginas
@@ -224,7 +249,7 @@ class IncidenteApiTest {
 
     @Test
     void losErroresExplicanElMotivo() throws Exception {
-        mvc.perform(put("/incidentes/{id}/cerrar", 999999))
+        mvc.perform(put("/incidentes/{id}/cerrar", 999999).param("solucion", "x"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.detail").value("No existe"));
@@ -239,7 +264,7 @@ class IncidenteApiTest {
                 .andExpect(jsonPath("$.fechaCierre").isEmpty());
         long id = repositorio.findAll().getFirst().getId();
 
-        mvc.perform(put("/incidentes/{id}/cerrar", id))
+        mvc.perform(put("/incidentes/{id}/cerrar", id).param("solucion", "Se liberó espacio en el disco"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fechaCierre").isNotEmpty());
     }
@@ -249,7 +274,8 @@ class IncidenteApiTest {
     @Test
     void filtraPorEstado() throws Exception {
         long cerrado = crearYObtenerId(disco());
-        mvc.perform(put("/incidentes/{id}/cerrar", cerrado)).andExpect(status().isOk());
+        mvc.perform(put("/incidentes/{id}/cerrar", cerrado).param("solucion", "Resuelto"))
+                .andExpect(status().isOk());
         long abierto = crearYObtenerId(disco());
 
         mvc.perform(get("/incidentes").param("estado", "ABIERTO"))
@@ -287,7 +313,8 @@ class IncidenteApiTest {
     @Test
     void combinaLaBusquedaConElEstado() throws Exception {
         long cerrado = crearYObtenerId(disco());
-        mvc.perform(put("/incidentes/{id}/cerrar", cerrado)).andExpect(status().isOk());
+        mvc.perform(put("/incidentes/{id}/cerrar", cerrado).param("solucion", "Resuelto"))
+                .andExpect(status().isOk());
         long abierto = crearYObtenerId(disco());
 
         mvc.perform(get("/incidentes").param("q", "disco").param("estado", "ABIERTO"))
@@ -334,7 +361,7 @@ class IncidenteApiTest {
                 .andExpect(status().isOk());
         mvc.perform(put("/incidentes/{id}/asignar", id).param("responsable", "Marta"))
                 .andExpect(status().isOk());
-        mvc.perform(put("/incidentes/{id}/cerrar", id))
+        mvc.perform(put("/incidentes/{id}/cerrar", id).param("solucion", "Se reinició el servicio"))
                 .andExpect(status().isOk());
 
         mvc.perform(get("/incidentes/{id}/historial", id))
@@ -345,7 +372,8 @@ class IncidenteApiTest {
                 .andExpect(jsonPath("$[1].detalle").value("Laura"))
                 .andExpect(jsonPath("$[2].accion").value("ASIGNADO"))
                 .andExpect(jsonPath("$[2].detalle").value("Marta"))
-                .andExpect(jsonPath("$[3].accion").value("CERRADO"));
+                .andExpect(jsonPath("$[3].accion").value("CERRADO"))
+                .andExpect(jsonPath("$[3].detalle").value("Se reinició el servicio"));
     }
 
     @Test
@@ -357,9 +385,11 @@ class IncidenteApiTest {
     @Test
     void unCierreRepetidoNoAgregaRegistro() throws Exception {
         long id = crearYObtenerId(disco());
-        mvc.perform(put("/incidentes/{id}/cerrar", id)).andExpect(status().isOk());
+        mvc.perform(put("/incidentes/{id}/cerrar", id).param("solucion", "Resuelto"))
+                .andExpect(status().isOk());
 
-        mvc.perform(put("/incidentes/{id}/cerrar", id)).andExpect(status().isConflict());
+        mvc.perform(put("/incidentes/{id}/cerrar", id).param("solucion", "Resuelto"))
+                .andExpect(status().isConflict());
 
         mvc.perform(get("/incidentes/{id}/historial", id))
                 .andExpect(status().isOk())
@@ -394,7 +424,8 @@ class IncidenteApiTest {
     @Test
     void unCerradoATiempoNoEstaVencidoAunquePaseElTiempo() throws Exception {
         long id = crearYObtenerId(disco());
-        mvc.perform(put("/incidentes/{id}/cerrar", id)).andExpect(status().isOk());
+        mvc.perform(put("/incidentes/{id}/cerrar", id).param("solucion", "Resuelto"))
+                .andExpect(status().isOk());
         Incidente incidente = repositorio.findById(id).orElseThrow();
         incidente.setFechaCierre(haceHoras(2));
         incidente.setFechaLimite(haceHoras(1));
@@ -421,7 +452,8 @@ class IncidenteApiTest {
     void elFiltroDevuelveSoloLosVencidosAbiertosOCerradosTarde() throws Exception {
         long cerradoTarde = crearYObtenerId(disco());
         ponerFechaLimite(cerradoTarde, haceHoras(1));
-        mvc.perform(put("/incidentes/{id}/cerrar", cerradoTarde)).andExpect(status().isOk());
+        mvc.perform(put("/incidentes/{id}/cerrar", cerradoTarde).param("solucion", "Resuelto"))
+                .andExpect(status().isOk());
         long abiertoTarde = crearYObtenerId(disco());
         ponerFechaLimite(abiertoTarde, haceHoras(1));
         crearYObtenerId("""

@@ -47,6 +47,7 @@ export class DetalleIncidente {
   protected readonly mensajeAccion = signal<string | null>(null);
   protected readonly usuariosAsignables = signal<Usuario[]>([]);
   protected responsable = '';
+  protected solucion = '';
 
   constructor() {
     this.cargar();
@@ -107,22 +108,31 @@ export class DetalleIncidente {
   }
 
   protected cerrar(): void {
+    if (!this.solucion.trim()) {
+      this.mensajeAccion.set('Escribe la solución para poder cerrar el incidente.');
+      return;
+    }
     if (!window.confirm('¿Seguro que quieres cerrar este incidente?')) {
       return;
     }
     this.enviando.set(true);
     this.mensajeAccion.set(null);
-    this.http.put<Incidente>(`/incidentes/${this.id}/cerrar`, null).subscribe({
-      next: (incidente) => {
-        this.incidente.set(incidente);
-        this.enviando.set(false);
-        this.cargarHistorial();
-      },
-      error: () => {
-        this.enviando.set(false);
-        this.mensajeAccion.set('No se pudo cerrar el incidente.');
-      },
-    });
+    this.http
+      .put<Incidente>(`/incidentes/${this.id}/cerrar`, null, {
+        params: new HttpParams().set('solucion', this.solucion.trim()),
+      })
+      .subscribe({
+        next: (incidente) => {
+          this.incidente.set(incidente);
+          this.solucion = '';
+          this.enviando.set(false);
+          this.cargarHistorial();
+        },
+        error: () => {
+          this.enviando.set(false);
+          this.mensajeAccion.set('No se pudo cerrar el incidente.');
+        },
+      });
   }
 
   private cargar(): void {

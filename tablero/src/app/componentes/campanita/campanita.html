@@ -1,0 +1,37 @@
+<div class="campanita">
+  <button
+    type="button"
+    class="boton-campana"
+    (click)="alternar()"
+    [attr.aria-expanded]="abierta()"
+    aria-label="Notificaciones"
+  >
+    🔔
+    @if (alertas().length > 0) {
+      <span class="insignia">{{ alertas().length }}</span>
+    }
+  </button>
+
+  @if (abierta()) {
+    <div class="fondo" (click)="cerrar()"></div>
+    <div class="panel">
+      @if (alertas().length === 0) {
+        <p class="vacio">No hay incidentes por vencer ni vencidos.</p>
+      } @else {
+        <ul>
+          @for (item of alertas(); track item.incidente.id) {
+            <li [class]="'item-' + item.estado">
+              <a [routerLink]="['/incidente', item.incidente.id]" (click)="cerrar()">
+                <span class="punto"></span>
+                <span class="titulo">{{ item.incidente.titulo }}</span>
+                <span class="etiqueta">
+                  {{ item.estado === 'vencido' ? '¡Vencido!' : 'Por vencer' }}
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</div>

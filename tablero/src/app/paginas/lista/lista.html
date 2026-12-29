@@ -78,11 +78,13 @@
               }
             </td>
             <td class="acciones">
-              <a [routerLink]="['/incidente', incidente.id]">Ver</a>
-              @if (sesion.puedeGestionarIncidentes() && incidente.estado !== 'CERRADO') {
-                <button type="button" (click)="asignarRapido(incidente)">Asignar</button>
-                <button type="button" class="cerrar" (click)="cerrarRapido(incidente)">Cerrar</button>
-              }
+              <div class="acciones-fila">
+                <a [routerLink]="['/incidente', incidente.id]">Ver</a>
+                @if (sesion.puedeGestionarIncidentes() && incidente.estado !== 'CERRADO') {
+                  <button type="button" (click)="asignarRapido(incidente)">Asignar</button>
+                  <button type="button" class="cerrar" (click)="cerrarRapido(incidente)">Cerrar</button>
+                }
+              </div>
             </td>
           </tr>
         } @empty {
