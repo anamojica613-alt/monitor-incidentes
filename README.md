@@ -41,9 +41,10 @@ Los datos se guardan en PostgreSQL y sobreviven a un reinicio. Las pruebas JUnit
 |---|---|
 | `POST /auth/login` | Recibe `nombreUsuario` y `contrasena` y devuelve un token |
 | `GET /incidentes` | Lista los incidentes, de 20 en 20 |
-| `POST /incidentes` | Crea un incidente con `titulo`, `servidorId` y, si aplica, `aplicacionId` |
+| `GET /incidentes/{id}` | Obtiene un incidente por su id |
+| `POST /incidentes` | Crea un incidente con `titulo`, `servidorId` y, si aplica, `aplicacionId` y `observacion` |
 | `PUT /incidentes/{id}/asignar?responsable=nombre` | Asigna un responsable |
-| `PUT /incidentes/{id}/cerrar` | Cierra el incidente |
+| `PUT /incidentes/{id}/cerrar?solucion=texto` | Cierra el incidente, dejando registrada la solución |
 | `GET /incidentes/{id}/historial` | Muestra los cambios del incidente, del más antiguo al más reciente |
 | `GET /clientes` | Lista todos los clientes, ordenados por nombre |
 | `POST /clientes` | Registra un cliente con `nombre` |
@@ -77,6 +78,8 @@ La cabecera `X-Total-Count` indica el total de resultados.
 - **Incidentes y servidores:** un incidente nuevo necesita un servidor registrado. Los anteriores a esta regla se conservan con el nombre del servidor y sin `servidorId`.
 - **Historial:** se guarda un registro cada vez que un incidente se crea, se asigna o se cierra, en la misma transacción que el cambio, junto con el nombre de quien lo hizo. Los incidentes anteriores a esta regla empiezan sin registros, y los registros anteriores al autor quedan sin autor.
 - **Tiempos de atención:** cada incidente nuevo tiene una `fechaLimite` según su prioridad: ALTA 4 horas, MEDIA 24 y BAJA 72. Está `vencido` si sigue abierto pasado el plazo o se cerró después. Los incidentes anteriores no tienen plazo.
+- **Observación:** quien crea el incidente puede describir qué está pasando. Es opcional a nivel de API (para no romper nada que ya cree incidentes sin ella), pero el tablero la exige siempre.
+- **Solución al cerrar:** cerrar un incidente exige escribir cómo se resolvió, igual que el responsable al asignar; no puede ir en blanco. Queda guardada como el detalle de ese cambio en el historial.
 - **Usuarios:** el nombre de usuario tiene 50 caracteres como máximo, se guarda en minúsculas y sin espacios al inicio ni al final, y no se repite. El rol es `ADMINISTRADOR`, `TECNICO` o `CONSULTA`.
 - **Contraseñas:** de 8 caracteres como mínimo y 72 bytes como máximo. Solo se guarda su hash BCrypt y ninguna respuesta las incluye.
 
@@ -93,7 +96,7 @@ La cabecera `X-Total-Count` indica el total de resultados.
 - **Avisos a Discord:** al crear un incidente de prioridad ALTA, se envía un aviso al canal de Discord configurado en `AVISOS_WEBHOOK_URL` (título, prioridad, servidor y cliente). Si la variable está vacía, o la prioridad no es ALTA, no se envía nada. Si Discord no responde, el incidente se crea igual: el fallo solo queda en el log, sin la dirección del webhook.
 
 ## Tablero web
-Pantalla en Angular, en la carpeta `tablero/`, para iniciar sesión, ver el resumen y filtrar la lista de incidentes. Solo consulta. Con la API levantada en el puerto 8080 y Node 24:
+Pantalla en Angular, en la carpeta `tablero/`, para iniciar sesión, ver el resumen, la lista de incidentes (con una barra de consumo del SLA y alerta de vencimiento) y gestionarlos: ver el detalle completo con su historial, crear incidentes nuevos, asignarlos y cerrarlos dejando registrada la solución. Qué se puede hacer depende del rol: `CONSULTA` solo ve; `TECNICO` y `ADMINISTRADOR` además crean, asignan y cierran. Una campanita de notificaciones en la barra superior avisa de los incidentes vencidos o por vencer. Con la API levantada en el puerto 8080 y Node 24:
 
 ```
 cd tablero
@@ -189,6 +192,10 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 - Hice yo, con pistas y revisión de la IA: el proyecto Angular, el proxy, las rutas, el servicio de sesión, el interceptor, el guard, las pantallas y las pruebas; también lo comprobé en el navegador.
 - Hizo la IA: la propuesta de OpenSpec y esta documentación.
 
+**Tablero: detalle, creación, SLA, solución, observación y notificaciones**
+- Hizo la IA: la barra de consumo del SLA y su alerta en la lista, el endpoint `GET /incidentes/{id}` y su prueba, la pantalla de detalle con su historial, el formulario de nuevo incidente, el guard por rol, las acciones rápidas de asignar y cerrar en la lista, el desplegable de usuarios para elegir el responsable, los campos de solución (al cerrar) y observación (al crear), la campanita de notificaciones, y el arreglo de una colisión entre la ruta del tablero y la de la API (las páginas pasaron a usar `/incidente`, singular, en vez de `/incidentes`).
+- Hice yo: decidir cada funcionalidad conversando con la IA, probarlo todo en local (incluyendo resolver yo misma los problemas del entorno: JAVA_HOME, Postgres y JWT_SECRET fuera del IDE), encontrar el error al entrar directo a una URL de incidente, y aprobar cada cambio antes de guardarlo.
+
 ## Qué aprendí
 - El puerto 8080 queda ocupado si ejecuto la aplicación dos veces.
 - El Maven del proyecto no era compatible con mi IntelliJ; usé el incluido (Bundled).
@@ -224,6 +231,8 @@ Desarrollé este proyecto con ayuda de Claude Code. Limité a propósito cuánto
 
 - Un guard de Angular (`authGuard`) no es seguridad real: solo evita que se muestre una pantalla si no hay token guardado, pero cualquiera podría saltárselo desde las herramientas del navegador. La seguridad de verdad sigue viviendo en la API (el filtro de Spring Security que rechaza sin token o con el rol equivocado); el guard solo evita una llamada que de todas formas la API va a rechazar, y le ahorra al usuario ver una pantalla rota pidiendo datos que nunca van a llegar, mandándolo directo al login.
 - Un guard de Angular (`authGuard`) no es seguridad real: solo evita que se muestre una pantalla si no hay token guardado, y se puede saltar desde las herramientas del navegador. La seguridad está en la API, donde Spring Security rechaza las peticiones sin token o con un rol sin permiso. El guard le ahorra al usuario ver una pantalla sin datos y lo manda directo al inicio de sesión.
+
+- Por qué entrar directo a una URL del tablero no es lo mismo que hacerle clic a un link adentro de la app: un clic en un `routerLink` lo resuelve el router de Angular en el propio navegador, sin tocar el servidor. Pero escribir la URL a mano, recargar la página o abrir un link compartido sí es una petición nueva al servidor — y si esa URL tiene la misma forma que una ruta real de la API (`/incidentes/5` serviría tanto para la página de detalle como para `GET /incidentes/{id}`), el servidor no tiene cómo adivinar cuál de las dos querías: gana la que ya tiene un controlador esperando esa ruta. La solución no fue "arreglar" esa ambigüedad, sino quitarla: que las páginas del tablero usen un prefijo que la API nunca usa (`/incidente`, singular, en vez de `/incidentes`, plural).
 
 ## Próximos pasos
 1. Publicación en un servidor.
